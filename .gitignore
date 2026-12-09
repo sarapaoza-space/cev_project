@@ -1,0 +1,21 @@
+# Cache folders (regenerated automatically by update-data.ps1)
+**/cache/
+
+# Runtime logs and stop flags
+*.log
+*.flag
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment & secrets
+.env
+.env.local
+
+# OS junk files
+Thumbs.db
+desktop.ini
+.DS_Store

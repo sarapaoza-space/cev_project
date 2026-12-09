@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Fortinet CVE Checker — High &amp; Critical (7.0+)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --bg: #f5f5f7;
+  --bg-glass: rgba(251, 251, 253, 0.82);
+  --card: #ffffff;
+  --card2: #f5f5f7;
+  --card-hover: #ebebf0;
+  --bd: rgba(0, 0, 0, 0.08);
+  --bd-strong: rgba(0, 0, 0, 0.14);
+  --tx: #1d1d1f;
+  --mu: #6e6e73;
+  --mu2: #86868b;
+  --ac: #0071e3;
+  --acd: #0077ed;
+  --ac-soft: rgba(0, 113, 227, 0.1);
+  --cr: #ff3b30;
+  --cr-soft: rgba(255, 59, 48, 0.1);
+  --hi: #ff9500;
+  --hi-soft: rgba(255, 149, 0, 0.12);
+  --ok: #34c759;
+  --ok-soft: rgba(52, 199, 89, 0.12);
+  --info: #0071e3;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.1);
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 980px;
+}
+
+[data-theme="dark"] {
+  --bg: #000000;
+  --bg-glass: rgba(22, 22, 23, 0.82);
+  --card: #1c1c1e;
+  --card2: #2c2c2e;
+  --card-hover: #3a3a3c;
+  --bd: rgba(255, 255, 255, 0.1);
+  --bd-strong: rgba(255, 255, 255, 0.18);
+  --tx: #f5f5f7;
+  --mu: #a1a1a6;
+  --mu2: #6e6e73;
+  --ac: #2997ff;
+  --acd: #0071e3;
+  --ac-soft: rgba(41, 151, 255, 0.15);
+  --cr: #ff453a;
+  --cr-soft: rgba(255, 69, 58, 0.16);
+  --hi: #ff9f0a;
+  --hi-soft: rgba(255, 159, 10, 0.16);
+  --ok: #30d158;
+  --ok-soft: rgba(48, 209, 88, 0.16);
+  --info: #2997ff;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Sukhumvit Set", "Kanit", "Prompt", sans-serif;
+  background: var(--bg);
+  color: var(--tx);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Apple Frosted Glass Navbar */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--bd);
+  padding: 12px 4%;
+  transition: background-color 0.3s ease;
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0071e3, #42a5f5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.25);
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--ac-soft);
+  color: var(--ac);
+}
+
+.brand-text small {
+  display: block;
+  font-size: 12px;
+  color: var(--mu);
+  margin-top: 1px;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Apple Buttons */
+.btn-upd {
+  background: var(--ac);
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25);
+}
+.btn-upd:hover:not(:disabled) {
+  background: var(--acd);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
+}
+.btn-upd:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-stop {
+  background: var(--cr-soft);
+  color: var(--cr);
+  border: 1px solid rgba(255, 59, 48, 0.25);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-stop:hover:not(:disabled) {
+  background: var(--cr);
+  color: #fff;
+}
+.btn-stop:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  border-color: transparent;
+  background: var(--card2);
+  color: var(--mu);
+}
+
+.btn-theme {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--bd-strong);
+  background: var(--card);
+  color: var(--tx);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+.btn-theme:hover {
+  background: var(--card2);
+  transform: scale(1.05);
+}
+
+.btn-nav-page {
+  background: var(--card);
+  color: var(--tx) !important;
+  border: 1px solid var(--bd-strong);
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none !important;
+  box-shadow: var(--shadow-sm);
+}
+.btn-nav-page:hover {
+  background: var(--ac-soft);
+  border-color: var(--ac);
+  color: var(--ac) !important;
+  transform: translateY(-1px);
+}
+
+#updmsg {
+  width: 100%;
+  text-align: right;
+  white-space: pre-line;
+  font-size: 12px;
+  color: var(--mu);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+#updmsg:empty { display: none; }
+
+/* Main Container */
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 4% 60px;
+}
+
+/* Hero Headline */
+.hero {
+  text-align: center;
+  margin: 6px 0 26px;
+}
+.hero h2 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  background: linear-gradient(90deg, var(--tx) 0%, var(--ac) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--mu);
+}
+
+/* iOS Segmented Control Tabs */
+.tabs-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 26px;
+}
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  background: var(--card2);
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--bd);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.tab {
+  padding: 9px 22px;
+  border: none;
+  background: transparent;
+  color: var(--mu);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.tab:hover:not(.on) {
+  color: var(--tx);
+}
+.tab.on {
+  background: var(--card);
+  color: var(--tx);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Apple Style Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-md);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.card h3 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Control Grid */
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.row > div {
+  flex: 1;
+  min-width: 220px;
+}
+
+label {
+  display: block;
+  color: var(--mu);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: 0.01em;
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+select, input {
+  width: 100%;
+  padding: 12px 15px;
+  background: var(--card2);
+  color: var(--tx);
+  border: 1px solid var(--bd-strong);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  appearance: none;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+select:focus, input:focus {
+  outline: none;
+  background: var(--card);
+  border-color: var(--ac);
+  box-shadow: 0 0 0 4px var(--ac-soft);
+}
+
+.clear-btn {
+  position: absolute;
+  right: 10px;
+  background: var(--mu2);
+  color: #fff;
+  border: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
+}
+.clear-btn:hover { opacity: 1; }
+
+.helper-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--bd);
+  font-size: 13px;
+  color: var(--mu);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.CRITICAL {
+  background: var(--cr-soft);
+  color: var(--cr);
+  border: 1px solid rgba(255, 59, 48, 0.25);
+}
+.HIGH {
+  background: var(--hi-soft);
+  color: var(--hi);
+  border: 1px solid rgba(255, 149, 0, 0.25);
+}
+
+/* Bento Stats Grid */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.stat {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--card2);
+  border: 1px solid var(--bd);
+  text-align: center;
+  color: var(--mu);
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 0.2s ease;
+}
+.stat b {
+  display: block;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+/* Recommendation Box */
+.rec {
+  border-radius: var(--radius-md);
+  padding: 18px 22px;
+  background: var(--ok-soft);
+  border: 1px solid rgba(52, 199, 89, 0.3);
+}
+.rec.bad {
+  background: var(--cr-soft);
+  border: 1px solid rgba(255, 59, 48, 0.25);
+}
+.rec-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rec-body {
+  line-height: 1.75;
+  font-size: 14.5px;
+}
+
+/* Quick Pick Button inside recommendation */
+.btn-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 3px 11px;
+  background: var(--ac);
+  color: #fff !important;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.btn-jump:hover {
+  background: var(--acd);
+  transform: scale(1.04);
+}
+
+/* Table */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bd);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+}
+th, td {
+  padding: 14px 14px;
+  border-bottom: 1px solid var(--bd);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--card2);
+  color: var(--mu);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr { transition: background-color 0.15s ease; }
+tbody tr:hover { background: var(--card2); }
+
+a {
+  color: var(--ac);
+  text-decoration: none;
+  font-weight: 600;
+}
+a:hover { text-decoration: underline; }
+.mu { color: var(--mu); }
+.desc {
+  max-width: 580px;
+  white-space: pre-line;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--tx);
+}
+
+/* Firmware Filter & Chips */
+.branch-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.filter-pills {
+  display: inline-flex;
+  gap: 6px;
+  background: var(--card2);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--bd);
+}
+.fpill {
+  border: none;
+  background: transparent;
+  color: var(--mu);
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.fpill.on {
+  background: var(--card);
+  color: var(--tx);
+  box-shadow: var(--shadow-sm);
+}
+
+.branch-group {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--card2);
+  border: 1px solid var(--bd);
+  margin-bottom: 14px;
+}
+.branch-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.branch-title b {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.branch-title span {
+  font-size: 12px;
+  color: var(--mu);
+}
+
+.vgrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vchip {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  background: var(--card);
+  color: var(--tx);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 0.18s cubic-bezier(0.25, 0.8, 0.25, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--bd-strong);
+  box-shadow: var(--shadow-sm);
+}
+.vchip:hover {
+  transform: translateY(-2px);
+  border-color: var(--ac);
+  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.15);
+}
+.vchip.on {
+  background: var(--ac);
+  color: #fff;
+  border-color: var(--ac);
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
+}
+.vchip i {
+  font-style: normal;
+  font-size: 11.5px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--hi-soft);
+  color: var(--hi);
+  font-weight: 700;
+}
+.vchip i.z {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.vchip.on i {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+/* Date Highlight Banner */
+.release-banner {
+  background: var(--card2);
+  border: 1px solid var(--bd);
+  border-left: 4px solid var(--ac);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin: 12px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.release-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--ac-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.release-info { flex: 1; }
+.release-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mu);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.release-date {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.release-iso {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mu);
+  margin-left: 6px;
+}
+
+/* Search results style */
+.search-item {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--card2);
+  border: 1px solid var(--bd);
+  margin-bottom: 12px;
+  transition: border-color 0.2s ease;
+}
+.search-item:hover {
+  border-color: var(--bd-strong);
+}
+.search-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.search-aff {
+  margin: 10px 0 2px;
+  font-size: 13px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+}
+.btn-pick {
+  display: inline-block;
+  padding: 3px 10px;
+  background: var(--ac-soft);
+  color: var(--ac);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+  transition: all 0.15s ease;
+}
+.btn-pick:hover {
+  background: var(--ac);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Severity Filter Bar for CVE Table */
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+footer {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--mu);
+  margin-top: 36px;
+  border-top: 1px solid var(--bd);
+  padding-top: 20px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .card { padding: 18px; border-radius: 18px; }
+  .tabs { width: 100%; justify-content: center; border-radius: 16px; }
+  .tab { flex: 1 1 45%; text-align: center; padding: 8px 12px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-icon">🛡️</div>
+      <div class="brand-text">
+        <h1>Fortinet Security <span class="brand-badge">FortiOS 7.0+</span></h1>
+        <small id="gen"></small>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="lifecycle.html" class="btn-nav-page">⏳ ตาราง EOL / EOS &amp; ความรู้</a>
+      <button id="upd" class="btn-upd">🔄 อัปเดตฐานข้อมูล</button>
+      <button id="stop" class="btn-stop" disabled>⏹ หยุด</button>
+      <button id="themeBtn" class="btn-theme" title="สลับโหมดสี สว่าง / มืด">🌙</button>
+    </div>
+    <div id="updmsg"></div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h2>ตรวจสอบช่องโหว่และความปลอดภัย Firmware</h2>
+    <p>วิเคราะห์ CVE ระดับ High &amp; Critical พร้อมคำแนะนำเวอร์ชันที่ปลอดภัย อ้างอิงจาก Fortinet PSIRT</p>
+  </div>
+
+  <div class="tabs-wrap">
+    <div class="tabs" id="tabs"></div>
+  </div>
+
+  <div class="control-grid">
+    <div class="card" style="margin-bottom:0">
+      <h3>1. เลือกหรือระบุ Firmware</h3>
+      <div class="row">
+        <div>
+          <label>เลือกจากรายการรุ่นที่มีข้อมูล</label>
+          <select id="fw"></select>
+        </div>
+        <div>
+          <label>หรือพิมพ์ Version เอง (เช่น 7.4.2)</label>
+          <div class="input-wrap">
+            <input id="fwText" placeholder="เช่น 7.4.2, 7.2.8" autocomplete="off">
+            <button id="clearFw" class="clear-btn" title="ล้างค่า">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="helper-tip">
+        <span>💡 เลือกรุ่นด้านบน หรือคลิกจากตาราง <b>"Firmware ทั้งหมด"</b> ด้านล่าง</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0">
+      <h3>2. ค้นหาช่องโหว่ CVE / คำค้นหา</h3>
+      <label>ค้นหาด้วย CVE-ID, FG-IR ID, ชื่อช่องโหว่ (เช่น sslvpn, rce) หรือเลขเวอร์ชัน</label>
+      <div class="input-wrap">
+        <input id="cveQ" placeholder="ตัวอย่าง: CVE-2024-21762 หรือ FG-IR-24-015 หรือ sslvpn" autocomplete="off">
+        <button id="clearSearch" class="clear-btn" title="ล้างคำค้นหา">✕</button>
+      </div>
+      <div class="helper-tip">
+        <span>🔍 พิมพ์อย่างน้อย 3 ตัวอักษรเพื่อค้นหาข้ามทุกผลิตภัณฑ์แบบทันที</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="searchRes" style="margin-top:20px"></div>
+
+  <div id="result" style="margin-top:22px"></div>
+
+  <div class="card" style="margin-top:22px">
+    <div class="branch-header">
+      <div>
+        <h3 style="margin:0">Firmware ทั้งหมด</h3>
+        <span class="mu" style="font-size:13px">คลิกที่ปุ่มเวอร์ชันเพื่อดูรายละเอียด (สีส้ม = จำนวน CVE, สีเขียว = 0 CVE)</span>
+      </div>
+      <div class="filter-pills" id="branchFilter">
+        <button class="fpill on" data-f="all">ทั้งหมด</button>
+        <button class="fpill" data-f="clean">✅ เฉพาะรุ่นปลอดภัย (0 CVE)</button>
+        <button class="fpill" data-f="vuln">⚠️ มีช่องโหว่</button>
+      </div>
+    </div>
+    <div id="branches"></div>
+  </div>
+
+  <footer>
+    แหล่งข้อมูล: <b>Fortinet PSIRT (FortiGuard CSAF Advisories) &amp; Fortinet Document Library</b> — แสดงเฉพาะช่องโหว่ระดับ High และ Critical บน Firmware ยุค 7.0 ขึ้นไป<br>
+    กดปุ่ม "อัปเดตฐานข้อมูล" ด้านบนเพื่อดึงประกาศใหม่ล่าสุดจาก Fortinet (สามารถกดปุ่ม "⏹ หยุด" ได้ตลอดเวลา)
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+const PRODUCTS = {
+  fortigate:     { name: 'FortiGate (FortiOS)', docName: 'fortios' },
+  fortianalyzer: { name: 'FortiAnalyzer',       docName: 'fortianalyzer' },
+  fortimanager:  { name: 'FortiManager',        docName: 'fortimanager' },
+  fortiproxy:    { name: 'FortiProxy',          docName: 'fortiproxy' }
+};
+
+let D = window.CVE_DATA || {};
+const MIN_BRANCH = '7.0';
+let prod = 'fortigate', cur = '', chipFilter = 'all', sevFilter = 'ALL';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Theme Toggle (Light / Dark Apple Mode)
+function initTheme() {
+  const saved = localStorage.getItem('apple_theme');
+  if (saved === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    $('themeBtn').textContent = '☀️';
+  }
+}
+$('themeBtn').onclick = () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('apple_theme', 'light');
+    $('themeBtn').textContent = '🌙';
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('apple_theme', 'dark');
+    $('themeBtn').textContent = '☀️';
+  }
+};
+initTheme();
+
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_ML = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+// Get ISO Date (YYYY-MM-DD) for a version
+function relIso(v, targetProd) {
+  const p = targetProd || prod;
+  return ((D.dates || {})[p] || {})[v] || '';
+}
+
+// Format detailed Thai date: วันที่ X เดือน YYYY ปี ค.ศ. ZZZZ (พ.ศ. BBBB)
+function relFullThai(v, targetProd) {
+  const d = relIso(v, targetProd);
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const [y, m, dd] = d.split('-').map(Number);
+  const by = y + 543;
+  return `วันที่ ${dd} เดือน ${TH_ML[m - 1]} ปี ค.ศ. ${y} (พ.ศ. ${by})`;
+}
+
+// Format short Thai date: 27 พ.ค. 2025
+function relShortThai(v, targetProd) {
+  const d = relIso(v, targetProd);
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const [y, m, dd] = d.split('-').map(Number);
+  return `${dd} ${TH_M[m - 1]} ${y}`;
+}
+
+const parseVer = v => String(v).split(/[.\-:]/).map(x => parseInt(x) || 0);
+function cmp(a, b){
+  a = parseVer(a); b = parseVer(b);
+  for(let i = 0; i < Math.max(a.length, b.length); i++){
+    const d = (a[i] || 0) - (b[i] || 0);
+    if(d) return d;
+  }
+  return 0;
+}
+const branch = v => parseVer(v).slice(0, 2).join('.');
+
+function hit(m, v){
+  if(m.all) return true;
+  if(m.v !== undefined) return cmp(m.v, v) === 0;
+  if(m.si && cmp(v, m.si) < 0) return false;
+  if(m.se && cmp(v, m.se) <= 0) return false;
+  if(m.ei && cmp(v, m.ei) > 0) return false;
+  if(m.ee && cmp(v, m.ee) >= 0) return false;
+  return true;
+}
+
+const norm = x => Array.isArray(x) ? x : (x ? [x] : []);
+const list = (p) => (D[p || prod] || []);
+
+// Returns list of CVEs affecting version v
+const affecting = (v, p) => list(p).filter(c => norm(c.m).some(m => hit(m, v)))
+  .sort((a, b) => (b.sev === 'CRITICAL') - (a.sev === 'CRITICAL') || b.score - a.score);
+
+// All valid versions for product (Fortinet docs versions or derived from advisories)
+function versions(targetProd){
+  const p = targetProd || prod;
+  const docs = ((D.versions || {})[p] || []).filter(v => cmp(v, MIN_BRANCH) >= 0);
+  if(docs.length) return docs.slice().sort(cmp);
+  const mx = {};
+  const add = v => {
+    if(!/^\d+\.\d+(\.\d+)?$/.test(v)) return;
+    const parts = parseVer(v);
+    if(parts[2] >= 9999) return;
+    const b = parts[0] + '.' + parts[1];
+    mx[b] = Math.max(mx[b] || 0, parts[2] || 0);
+  };
+  list(p).forEach(c => {
+    norm(c.m).forEach(m => ['v','si','se','ei','ee'].forEach(k => m[k] && add(m[k])));
+    norm(c.fix).forEach(f => f.v && add(f.v));
+  });
+  const out = [];
+  Object.keys(mx).filter(b => cmp(b, MIN_BRANCH) >= 0).forEach(b => {
+    for(let i = 0; i <= mx[b]; i++) out.push(b + '.' + i);
+  });
+  return out.sort(cmp);
+}
+
+// Safe clean versions that have 0 High/Critical CVEs
+function cleanVersions(targetProd){
+  const vers = versions(targetProd);
+  return vers.filter(v => affecting(v, targetProd).length === 0);
+}
+
+// Text explaining the fix in this branch
+const fixFor = (c, v, p) => {
+  const f = norm(c.fix).find(x => x.b === branch(v));
+  if(!f) return '<span class="mu">ไม่มี Fix ใน Branch นี้ — แนะนำย้ายไป Branch ที่ใหม่กว่า</span>';
+  if(f.v) {
+    const dStr = relShortThai(f.v, p);
+    return `Upgrade to <a href="#" class="ver-jump" data-v="${esc(f.v)}">${esc(f.v)}</a> or above` + (dStr ? `<br><span class="mu" style="font-size:12px">ออกเมื่อ ${esc(dStr)}</span>` : '');
+  }
+  return esc(f.t || '');
+};
+
+// Recommendation engine
+function recommend(v, aff){
+  if(!aff.length) {
+    return {
+      ok: true,
+      html: '✅ <b>Version นี้ปลอดภัย:</b> ไม่พบช่องโหว่ระดับ High หรือ Critical ในฐานข้อมูล Fortinet PSIRT — ไม่จำเป็นต้อง Upgrade เพื่อแก้ CVE เหล่านี้'
+    };
+  }
+  const clean = cleanVersions(prod).filter(x => cmp(x, v) > 0);
+  const sameBranch = clean.filter(x => branch(x) === branch(v));
+  const bestSame = sameBranch[0];
+  const nextBranch = clean.find(x => branch(x) !== branch(v));
+
+  let h = '';
+  if(bestSame) {
+    const fullDate = relFullThai(bestSame);
+    h += `<div style="margin-bottom:8px">⬆️ <b>แนะนำอันดับ 1 (ภายใน Branch ${esc(branch(v))}.x):</b> Upgrade ไปที่เวอร์ชัน <b>${esc(bestSame)}</b> (แก้ครบทั้ง ${aff.length} CVE) <button class="btn-jump" data-v="${esc(bestSame)}">ดูรุ่น ${esc(bestSame)} →</button>` +
+         (fullDate ? `<br><span class="mu" style="font-size:13px;padding-left:24px">📅 ปล่อยให้ใช้งาน: <b>${esc(fullDate)}</b></span>` : '') + `</div>`;
+  }
+  if(nextBranch && nextBranch !== bestSame) {
+    const fullDate = relFullThai(nextBranch);
+    h += `<div>⬆️ <b>${bestSame ? 'ทางเลือกรุ่นใหม่กว่า' : 'แนะนำ'}:</b> Upgrade ข้าม Branch ไปที่ <b>${esc(nextBranch)}</b> (Branch ${esc(branch(nextBranch))}.x) <button class="btn-jump" data-v="${esc(nextBranch)}">ดูรุ่น ${esc(nextBranch)} →</button>` +
+         (fullDate ? `<br><span class="mu" style="font-size:13px;padding-left:24px">📅 ปล่อยให้ใช้งาน: <b>${esc(fullDate)}</b></span>` : '') + `</div>`;
+  }
+  if(!clean.length) {
+    h += `⚠️ <b>หมายเหตุ:</b> ไม่พบเวอร์ชันที่ระบุ Fix ครบทุก CVE ในข้อมูล Branch นี้ — แนะนำตรวจสอบคู่มือ Upgrade Path และ Release Notes ล่าสุดของ Fortinet`;
+  }
+  return { ok: false, html: h };
+}
+
+// CVE Table
+function cveTable(arr, v){
+  const filtered = sevFilter === 'ALL' ? arr : arr.filter(c => c.sev === sevFilter);
+  if (!filtered.length) {
+    return `<div class="mu" style="text-align:center;padding:24px">ไม่มีรายการในระดับความรุนแรงที่เลือก</div>`;
+  }
+  return `<div class="table-wrap"><table>
+    <thead>
+      <tr>
+        <th style="min-width:145px">CVE / Advisory</th>
+        <th>Severity</th>
+        <th>CVSS</th>
+        <th>วันที่ประกาศ</th>
+        <th>รายละเอียดช่องโหว่</th>
+        <th style="min-width:190px">Fix (Branch ${esc(branch(v))}.x)</th>
+      </tr>
+    </thead>
+    <tbody>` +
+    filtered.map(c => `<tr>
+      <td>
+        <a href="https://nvd.nist.gov/vuln/detail/${esc(c.cve)}" target="_blank">${esc(c.cve)}</a><br>
+        <a class="mu" href="https://www.fortiguard.com/psirt/${esc(c.id)}" target="_blank" style="font-size:12px;font-weight:500">${esc(c.id)}</a>
+      </td>
+      <td><span class="badge ${c.sev}">${c.sev}</span></td>
+      <td><b style="font-size:15px">${c.score}</b></td>
+      <td class="mu" style="white-space:nowrap;font-size:13px">${esc(c.pub)}</td>
+      <td class="desc"><b>${esc(c.title || '')}</b><br><span class="mu">${esc(c.desc || '')}</span></td>
+      <td style="font-size:13.5px">${fixFor(c, v, prod)}</td>
+    </tr>`).join('') +
+    `</tbody></table></div>`;
+}
+
+// Render Result Card for selected firmware
+function renderResult(){
+  const el = $('result');
+  if(!cur){
+    el.innerHTML = `<div class="card mu" style="text-align:center;padding:36px">
+      <div style="font-size:32px;margin-bottom:8px">👆</div>
+      <div style="font-size:16px;font-weight:600;color:var(--tx);margin-bottom:4px">ยังไม่ได้เลือก Firmware Version</div>
+      <div>กรุณาเลือก Firmware Version จากเมนูด้านบน หรือคลิกเลือกจากรายการด้านล่าง เพื่อดูจำนวน CVE และวันที่ออก</div>
+    </div>`;
+    return;
+  }
+  const aff = affecting(cur), crit = aff.filter(c => c.sev === 'CRITICAL').length, high = aff.length - crit;
+  const rec = recommend(cur, aff);
+  const fullDate = relFullThai(cur);
+  const isoD = relIso(cur);
+
+  let dateBannerHtml = '';
+  if (fullDate) {
+    dateBannerHtml = `
+      <div class="release-banner">
+        <div class="release-icon">📅</div>
+        <div class="release-info">
+          <div class="release-label">Official Release Date · วันที่ออก Firmware</div>
+          <div class="release-date">${esc(fullDate)} <span class="release-iso">(${esc(isoD)})</span></div>
+        </div>
+      </div>
+    `;
+  } else {
+    dateBannerHtml = `
+      <div class="release-banner" style="border-left-color:var(--mu)">
+        <div class="release-icon" style="background:var(--card)">ℹ️</div>
+        <div class="release-info">
+          <div class="release-label">Official Release Date · วันที่ออก Firmware</div>
+          <div class="release-date" style="color:var(--mu);font-size:14px;font-weight:500">ไม่มีข้อมูลวันที่ของเวอร์ชันนี้ใน Document Library (อาจเป็น Custom Build หรือพิมพ์เลขเวอร์ชันเอง)</div>
+        </div>
+      </div>
+    `;
+  }
+
+  el.innerHTML = `
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <h3 style="margin:0;font-size:24px">${esc(PRODUCTS[prod].name)} <span style="color:var(--ac)">v${esc(cur)}</span></h3>
+        <span class="badge" style="background:${aff.length ? 'var(--cr-soft)' : 'var(--ok-soft)'};color:${aff.length ? 'var(--cr)' : 'var(--ok)'};font-size:12.5px;padding:6px 14px">
+          ${aff.length ? `⚠️ พบ ${aff.length} ช่องโหว่` : '✅ ปลอดภัย (0 CVE)'}
+        </span>
+      </div>
+      ${dateBannerHtml}
+      <div class="stats">
+        <div class="stat"><b style="color:var(--cr)">${crit}</b>Critical CVE</div>
+        <div class="stat"><b style="color:var(--hi)">${high}</b>High CVE</div>
+        <div class="stat"><b style="color:var(--tx)">${aff.length}</b>รวมทั้งหมด</div>
+      </div>
+      <div class="rec ${rec.ok ? '' : 'bad'}">
+        <div class="rec-title">${rec.ok ? '🛡️ สถานะความปลอดภัย' : '💡 คำแนะนำในการ Upgrade'}</div>
+        <div class="rec-body">${rec.html}</div>
+      </div>
+    </div>
+    ${aff.length ? `
+      <div class="card">
+        <div class="table-toolbar">
+          <h3 style="margin:0">รายการช่องโหว่ที่พบ (${aff.length} รายการ)</h3>
+          <div class="filter-pills">
+            <button class="fpill ${sevFilter === 'ALL' ? 'on' : ''}" data-sev="ALL">ทั้งหมด (${aff.length})</button>
+            <button class="fpill ${sevFilter === 'CRITICAL' ? 'on' : ''}" data-sev="CRITICAL">Critical (${crit})</button>
+            <button class="fpill ${sevFilter === 'HIGH' ? 'on' : ''}" data-sev="HIGH">High (${high})</button>
+          </div>
+        </div>
+        ${cveTable(aff, cur)}
+      </div>` : ''}
+  `;
+
+  // Bind jump buttons and severity filters
+  el.querySelectorAll('.btn-jump, .ver-jump').forEach(btn => {
+    btn.onclick = (e) => {
+      e.preventDefault();
+      setVersion(btn.dataset.v, true);
+    };
+  });
+  el.querySelectorAll('[data-sev]').forEach(btn => {
+    btn.onclick = () => {
+      sevFilter = btn.dataset.sev;
+      renderResult();
+    };
+  });
+}
+
+// Render Firmware Version Chips
+function renderBranches(){
+  const vs = versions(prod);
+  const groups = {};
+  vs.forEach(v => (groups[branch(v)] = groups[branch(v)] || []).push(v));
+
+  const html = Object.keys(groups).sort(cmp).reverse().map(b => {
+    const filteredVers = groups[b].filter(v => {
+      const n = affecting(v, prod).length;
+      if (chipFilter === 'clean') return n === 0;
+      if (chipFilter === 'vuln') return n > 0;
+      return true;
+    });
+    if (!filteredVers.length) return '';
+
+    const chipsHtml = filteredVers.map(v => {
+      const n = affecting(v, prod).length;
+      const fullDate = relFullThai(v, prod);
+      const tooltip = fullDate ? `${v} — ออกเมื่อ: ${fullDate}` : `${v} (ไม่มีข้อมูลวันที่)`;
+      return `<span class="vchip ${v === cur ? 'on' : ''}" data-v="${esc(v)}" title="${esc(tooltip)}">
+        ${esc(v)}<i class="${n ? '' : 'z'}">${n}</i>
+      </span>`;
+    }).join('');
+    return `<div class="branch-group">
+      <div class="branch-title">
+        <b>Branch ${esc(b)}.x</b>
+        <span>${filteredVers.length} เวอร์ชัน</span>
+      </div>
+      <div class="vgrid">${chipsHtml}</div>
+    </div>`;
+  }).filter(Boolean).join('');
+
+  $('branches').innerHTML = html || '<div class="mu" style="text-align:center;padding:20px">ไม่พบ Firmware ตามตัวกรองที่เลือก</div>';
+
+  document.querySelectorAll('.vchip').forEach(e => {
+    e.onclick = () => setVersion(e.dataset.v, true);
+  });
+}
+
+// Branch filter pills
+document.querySelectorAll('#branchFilter .fpill').forEach(btn => {
+  btn.onclick = () => {
+    chipFilter = btn.dataset.f;
+    document.querySelectorAll('#branchFilter .fpill').forEach(b => b.classList.toggle('on', b === btn));
+    renderBranches();
+  };
+});
+
+function setVersion(v, scroll){
+  cur = v;
+  sevFilter = 'ALL';
+  $('fwText').value = '';
+  $('clearFw').style.display = 'none';
+  $('fw').value = versions(prod).includes(v) ? v : '';
+  renderResult();
+  renderBranches();
+  if(scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function setProduct(p){
+  prod = p;
+  cur = '';
+  sevFilter = 'ALL';
+  document.querySelectorAll('.tab[data-p]').forEach(t => t.classList.toggle('on', t.dataset.p === p));
+  const vers = versions(p).reverse();
+  $('fw').innerHTML = '<option value="">— เลือก Firmware Version —</option>' +
+    vers.map(v => {
+      const dStr = relShortThai(v, p);
+      const n = affecting(v, p).length;
+      const status = n === 0 ? '✅ 0 CVE' : `⚠️ ${n} CVE`;
+      const label = dStr ? `${v}  ·  ${dStr}  (${status})` : `${v}  (${status})`;
+      return `<option value="${esc(v)}">${esc(label)}</option>`;
+    }).join('');
+  $('fwText').value = '';
+  $('clearFw').style.display = 'none';
+  renderResult();
+  renderBranches();
+  if($('cveQ').value.trim().length >= 3) doSearch();
+}
+
+// Format range for display
+const rangeText = m => m.v ? m.v : m.all ? 'ทุกเวอร์ชัน'
+  : ((m.si ? '>= ' + m.si : m.se ? '> ' + m.se : '') +
+     ((m.si || m.se) && (m.ei || m.ee) ? ' ถึง ' : '') +
+     (m.ei ? '<= ' + m.ei : m.ee ? '< ' + m.ee : ''));
+
+// Search CVE function
+function doSearch(){
+  const raw = $('cveQ').value.trim();
+  $('clearSearch').style.display = raw ? 'flex' : 'none';
+  const q = raw.toLowerCase();
+  const el = $('searchRes');
+  if(q.length < 3){
+    el.innerHTML = '';
+    return;
+  }
+  const hits = [];
+  Object.keys(PRODUCTS).forEach(p => {
+    (D[p] || []).forEach(c => {
+      const inText = [c.cve, c.id, c.title, c.desc].some(x => String(x || '').toLowerCase().includes(q));
+      const inVer = norm(c.m).some(m => hit(m, q));
+      if(inText || inVer) {
+        hits.push({ p, c });
+      }
+    });
+  });
+
+  if(!hits.length){
+    el.innerHTML = `<div class="card mu" style="text-align:center;padding:20px">❌ ไม่พบ CVE ที่ตรงกับ "<b>${esc(raw)}</b>" (ค้นหาเฉพาะ High &amp; Critical ในฐานข้อมูล Fortinet)</div>`;
+    return;
+  }
+
+  hits.sort((a, b) => (b.c.sev === 'CRITICAL') - (a.c.sev === 'CRITICAL') || b.c.score - a.c.score);
+
+  // Group by CVE ID
+  const grouped = {};
+  hits.forEach(h => {
+    const key = (h.c.cve || 'N/A') + '|' + (h.c.id || '');
+    (grouped[key] = grouped[key] || []).push(h);
+  });
+
+  const total = Object.keys(grouped).length;
+  el.innerHTML = `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h3 style="margin:0">ผลการค้นหา "${esc(raw)}"</h3>
+      <span class="mu" style="font-size:13px">พบทั้งหมด <b>${total}</b> รายการ ${total > 25 ? '(แสดง 25 รายการแรก)' : ''}</span>
+    </div>` +
+    Object.values(grouped).slice(0, 25).map(arr => {
+      const c = arr[0].c;
+      return `
+        <div class="search-item">
+          <div class="search-head">
+            <a href="https://nvd.nist.gov/vuln/detail/${esc(c.cve)}" target="_blank" style="font-size:16px;font-weight:700">${esc(c.cve)}</a>
+            <span class="badge ${c.sev}">${c.sev}</span>
+            <span class="mu" style="font-size:13px">CVSS <b>${c.score}</b> · ประกาศเมื่อ: ${esc(c.pub)}</span>
+            <a class="mu" href="https://www.fortiguard.com/psirt/${esc(c.id)}" target="_blank" style="margin-left:auto;font-size:12.5px">${esc(c.id)} ↗</a>
+          </div>
+          <div style="font-weight:600;margin-bottom:4px">${esc(c.title || '')}</div>
+          <div class="desc mu" style="max-width:100%;font-size:13px">${esc((c.desc || '').slice(0, 320))}${(c.desc || '').length > 320 ? '...' : ''}</div>
+          <div class="search-aff">
+            ${arr.map(({ p, c: x }) => {
+              const fixVers = norm(x.fix).filter(f => f.v).map(f => {
+                const fd = relShortThai(f.v, p);
+                return f.v + (fd ? ` (${fd})` : '');
+              });
+              const fixHtml = fixVers.length
+                ? `<span style="color:var(--ok);margin-left:8px;font-weight:600">✅ แก้แล้วใน: ${esc(fixVers.join(', '))}</span>`
+                : '';
+              return `<div style="margin:5px 0">
+                <b>${esc(PRODUCTS[p].name)}</b>: ได้รับผลกระทบใน ${esc(norm(x.m).map(rangeText).join(', '))}
+                ${fixHtml}
+                <a href="#" data-p="${p}" class="btn-pick">เลือกดูอุปกรณ์นี้</a>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('') + `</div>`;
+
+  el.querySelectorAll('.btn-pick').forEach(a => {
+    a.onclick = e => {
+      e.preventDefault();
+      setProduct(a.dataset.p);
+      $('fw').focus();
+      $('fw').scrollIntoView({ behavior: 'smooth' });
+    };
+  });
+}
+
+// Display Database Generation Info
+function showGen(){
+  const g = $('gen');
+  if(D.generated){
+    const age = (Date.now() - new Date(D.generatedIso)) / 864e5;
+    g.innerHTML = 'อัปเดตล่าสุด: ' + esc(D.generated) +
+      (D.partial ? ' <b style="color:var(--hi)">⚠️ (ข้อมูลบางส่วน)</b>' : '') +
+      (age > 7 ? ' <b style="color:var(--hi)">⚠️ (เก่ากว่า 7 วัน)</b>' : '');
+  } else {
+    g.textContent = 'ยังไม่มีข้อมูล — กรุณากดปุ่มอัปเดตฐานข้อมูล';
+  }
+}
+
+// -------------------------------------------------------------------------
+// Update & Stop System (Integrated with server.ps1 /api/update and /api/stop)
+// -------------------------------------------------------------------------
+let pollTimer = null;
+
+async function checkServerStatus() {
+  if (location.protocol === 'file:') return;
+  try {
+    const res = await fetch('api/status');
+    const s = await res.json();
+    if (s.running) {
+      $('upd').disabled = true;
+      $('stop').disabled = false;
+      $('updmsg').textContent = '⏳ กำลังดึงข้อมูลจาก Fortinet PSIRT อย่างปลอดภัย...\n' + (s.log || '');
+      if (!pollTimer) {
+        pollTimer = setInterval(pollUpdateStatus, 2000);
+      }
+    }
+  } catch(e) {}
+}
+
+async function pollUpdateStatus() {
+  try {
+    const res = await fetch('api/status');
+    const s = await res.json();
+    if (s.running) {
+      $('updmsg').textContent = '⏳ กำลังดึงข้อมูลจาก Fortinet PSIRT (ป้องกัน Rate Limit)...\n' + (s.log || '');
+    } else {
+      clearInterval(pollTimer);
+      pollTimer = null;
+      $('upd').disabled = false;
+      $('stop').disabled = true;
+
+      if (s.exitCode === 0) {
+        await new Promise((resolve, reject) => {
+          const sc = document.createElement('script');
+          sc.src = 'data.js?t=' + Date.now();
+          sc.onload = resolve;
+          sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+        D = window.CVE_DATA || {};
+        showGen();
+        const savedVer = cur;
+        setProduct(prod);
+        if (savedVer) setVersion(savedVer);
+        $('updmsg').textContent = D.partial
+          ? '⚠️ บันทึกข้อมูลเรียบร้อย (ดึงได้บางส่วน: ' + (D.note || 'หยุดก่อนเสร็จ') + ')\nกดอัปเดตอีกครั้งเพื่อทำต่อได้ทันที'
+          : '✅ อัปเดตข้อมูลจาก Fortinet PSIRT เสร็จสมบูรณ์แล้ว!';
+      } else {
+        $('updmsg').textContent = 'การอัปเดตสิ้นสุด: ' + (s.log || 'กระบวนการเสร็จสิ้น') + ' — ใช้งานข้อมูลเดิมในแคชต่อได้ทันที';
+      }
+    }
+  } catch(e) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+    $('upd').disabled = false;
+    $('stop').disabled = true;
+  }
+}
+
+$('upd').onclick = async () => {
+  const btn = $('upd'), stopBtn = $('stop'), msg = $('updmsg');
+  if(location.protocol === 'file:'){
+    msg.textContent = '💡 ปุ่มอัปเดตใช้งานได้เมื่อเปิดผ่าน start.bat (หรือ server.ps1) · ขณะนี้กำลังใช้งานฐานข้อมูลแบบ Offline';
+    return;
+  }
+  btn.disabled = true;
+  stopBtn.disabled = false;
+  msg.textContent = '🚀 กำลังเริ่มต้นกระบวนการดึงข้อมูลจาก Fortinet PSIRT...';
+
+  try {
+    const startRes = await fetch('api/update', { method: 'POST' });
+    const startData = await startRes.json();
+    if (startData.started || startData.message) {
+      if (!pollTimer) pollTimer = setInterval(pollUpdateStatus, 2000);
+    }
+  } catch(e) {
+    msg.textContent = '❌ ไม่สามารถเชื่อมต่อ Local Server: ' + e;
+    btn.disabled = false;
+    stopBtn.disabled = true;
+  }
+};
+
+$('stop').onclick = async () => {
+  const stopBtn = $('stop'), msg = $('updmsg');
+  stopBtn.disabled = true;
+  msg.textContent = '⏹ กำลังส่งคำสั่งหยุด... (ระบบจะบันทึกข้อมูลที่ดึงได้แล้วลง data.js ทันที)';
+  try {
+    await fetch('api/stop', { method: 'POST' });
+  } catch(e) {
+    msg.textContent = 'เกิดข้อผิดพลาดในการหยุด: ' + e;
+  }
+};
+
+// Search & Clear listeners
+$('cveQ').oninput = doSearch;
+$('clearSearch').onclick = () => {
+  $('cveQ').value = '';
+  doSearch();
+  $('cveQ').focus();
+};
+
+// Dropdown & Input Listeners
+$('fw').onchange = e => e.target.value ? setVersion(e.target.value) : (cur = '', renderResult(), renderBranches());
+$('fwText').oninput = e => {
+  const v = e.target.value.trim();
+  $('clearFw').style.display = v ? 'flex' : 'none';
+  if (/^\d+\.\d+(\.\d+)?$/.test(v) && cmp(v, MIN_BRANCH) >= 0) {
+    cur = v;
+    sevFilter = 'ALL';
+    $('fw').value = '';
+    renderResult();
+    renderBranches();
+  }
+};
+$('clearFw').onclick = () => {
+  $('fwText').value = '';
+  $('clearFw').style.display = 'none';
+  cur = '';
+  renderResult();
+  renderBranches();
+  $('fwText').focus();
+};
+
+// Initialize UI
+$('tabs').innerHTML = Object.keys(PRODUCTS).map(p => `<button class="tab" data-p="${p}">${PRODUCTS[p].name}</button>`).join('');
+document.querySelectorAll('.tab[data-p]').forEach(t => t.onclick = () => setProduct(t.dataset.p));
+
+showGen();
+setProduct('fortigate');
+checkServerStatus();
+</script>
+</body>
+</html>

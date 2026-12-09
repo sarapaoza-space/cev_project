@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security CVE Advisory Portal</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-hover: #1e293b;
+      --border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent-cp: #ec4899;
+      --accent-fg: #ef4444;
+      --accent-pa: #f59e0b;
+      --ok: #22c55e;
+      --warn: #eab308;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 1080px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 640px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--card-accent, #38bdf8);
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(148, 163, 184, 0.35);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .vendor-title {
+      font-size: 21px;
+      font-weight: 700;
+    }
+    .vendor-sub {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      white-space: nowrap;
+    }
+    .status-pill.updating {
+      background: rgba(234, 179, 8, 0.15);
+      color: #facc15;
+      border-color: rgba(234, 179, 8, 0.35);
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.5;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--card-accent, #38bdf8);
+      color: #ffffff;
+      flex: 1;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .btn-secondary:hover { background: rgba(148, 163, 184, 0.2); }
+    footer {
+      margin-top: 44px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">🛡️ Security Operations · CVE Advisory Portal</div>
+      <h1>Network Security CVE Checker</h1>
+      <p>ศูนย์รวมเครื่องมือตรวจสอบช่องโหว่ (High / Critical CVE), ตาราง EOL/EOS และคู่มือวางแผนอัปเกรดสำหรับ Firewall &amp; Security Appliances</p>
+    </header>
+
+    <div class="grid">
+      <!-- Check Point -->
+      <div class="card" style="--card-accent: var(--accent-cp);">
+        <div class="card-header">
+          <div>
+            <div class="vendor-title">Check Point</div>
+            <div class="vendor-sub">Quantum Gateway · Management · Spark · Harmony</div>
+          </div>
+          <span class="status-pill" id="status-checkpoint">Ready</span>
+        </div>
+        <div class="meta" id="meta-checkpoint">กำลังโหลดสถานะข้อมูล...</div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/checkpoint/">เปิด CVE Checker →</a>
+        </div>
+      </div>
+
+      <!-- Fortinet -->
+      <div class="card" style="--card-accent: var(--accent-fg);">
+        <div class="card-header">
+          <div>
+            <div class="vendor-title">Fortinet (FortiOS)</div>
+            <div class="vendor-sub">FortiGate · FortiAnalyzer · FortiManager · FortiProxy</div>
+          </div>
+          <span class="status-pill" id="status-fortios">Ready</span>
+        </div>
+        <div class="meta" id="meta-fortios">กำลังโหลดสถานะข้อมูล...</div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/fortios/">เปิด CVE Checker →</a>
+          <a class="btn btn-secondary" href="/fortios/lifecycle.html">⏳ EOL / EOS</a>
+        </div>
+      </div>
+
+      <!-- Palo Alto Networks -->
+      <div class="card" style="--card-accent: var(--accent-pa);">
+        <div class="card-header">
+          <div>
+            <div class="vendor-title">Palo Alto Networks</div>
+            <div class="vendor-sub">PAN-OS · Panorama · GlobalProtect</div>
+          </div>
+          <span class="status-pill" id="status-palo">Ready</span>
+        </div>
+        <div class="meta" id="meta-palo">กำลังโหลดสถานะข้อมูล...</div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/palo/">เปิด CVE Checker →</a>
+          <a class="btn btn-secondary" href="/palo/upgrade.html">🚀 Upgrade Guide</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span id="server-info">Security CVE Portal</span>
+    </footer>
+  </div>
+
+  <script>
+    function fmtDate(iso) {
+      if (!iso) return 'ยังไม่มีข้อมูล data.js';
+      try {
+        return new Date(iso).toLocaleString('th-TH', {
+          year: 'numeric', month: 'short', day: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    async function refreshOverview() {
+      try {
+        const res = await fetch('/api/overview', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        for (const key of ['checkpoint', 'fortios', 'palo']) {
+          const item = data[key];
+          if (!item) continue;
+          const pill = document.getElementById('status-' + key);
+          const meta = document.getElementById('meta-' + key);
+          if (item.running) {
+            pill.textContent = 'Updating...';
+            pill.classList.add('updating');
+          } else {
+            pill.textContent = 'Ready';
+            pill.classList.remove('updating');
+          }
+          meta.textContent = 'อัปเดตล่าสุด: ' + fmtDate(item.dataUpdatedAt);
+        }
+      } catch {
+        // Ignore when opened as static file
+      }
+    }
+
+    refreshOverview();
+    setInterval(refreshOverview, 5000);
+  </script>
+</body>
+</html>

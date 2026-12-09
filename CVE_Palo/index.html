@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Palo Alto Networks - Vulnerability & Firmware CVE Advisory Checker</title>
+  <style>
+    /* ========================================================
+       Palo Alto Networks Corporate Clean Light Palette & Global Styles
+       ======================================================== */
+    :root {
+      /* Base Clean Light Surfaces */
+      --bg-base: #F1F5F9;
+      --bg-surface: #FFFFFF;
+      --bg-card: #F8FAFC;
+      --bg-card-hover: #F1F5F9;
+      --border-color: #E2E8F0;
+      --border-highlight: #CBD5E1;
+      
+      /* Palo Alto Networks Signature Brand Colors */
+      --palo-orange: #FA582D;
+      --palo-orange-hover: #E0461B;
+      --palo-orange-glow: rgba(250, 88, 45, 0.22);
+      --palo-orange-subtle: #FFF4F0;
+      
+      --palo-cyan: #0284C7;
+      --palo-cyan-glow: rgba(2, 132, 199, 0.2);
+      --palo-blue: #0369A1;
+      
+      --palo-green: #059669;
+      --palo-green-bg: #ECFDF5;
+      --palo-green-border: #6EE7B7;
+      
+      /* Severity Ratings */
+      --sev-crit-bg: #FEF2F2;
+      --sev-crit-border: #EF4444;
+      --sev-crit-text: #DC2626;
+      
+      --sev-high-bg: #FFF7ED;
+      --sev-high-border: #F97316;
+      --sev-high-text: #C2410C;
+      
+      /* Typography */
+      --text-main: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --text-dim: #94A3B8;
+
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-stack);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--palo-orange);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+    }
+
+    /* Header & Navbar */
+    header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    .brand-palo {
+      color: #0F172A;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-alto {
+      color: var(--palo-orange);
+      font-weight: 900;
+    }
+
+    .brand-sub {
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      background: #F8FAFC;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--palo-cyan);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .updated-badge {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      padding: 6px 14px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .updated-badge strong {
+      color: var(--text-main);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn-orange {
+      background: linear-gradient(135deg, #FA582D 0%, #E0461B 100%);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(250, 88, 45, 0.28);
+      border: 1px solid #E0461B;
+    }
+    .btn-orange:hover:not(:disabled) {
+      background: linear-gradient(135deg, #FF6B42 0%, #FA582D 100%);
+      box-shadow: 0 4px 14px var(--palo-orange-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-stop {
+      background-color: #F1F5F9;
+      color: #94A3B8;
+      border: 1px solid #E2E8F0;
+      cursor: not-allowed;
+    }
+    .btn-stop.active {
+      background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+      color: #FFFFFF;
+      border-color: #DC2626;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.35);
+      animation: pulse-glow 1.5s infinite;
+    }
+    .btn-stop.active:hover {
+      background: #EF4444;
+    }
+
+    @keyframes pulse-glow {
+      0% { box-shadow: 0 0 6px rgba(220, 38, 38, 0.25); }
+      50% { box-shadow: 0 0 16px rgba(220, 38, 38, 0.55); }
+      100% { box-shadow: 0 0 6px rgba(220, 38, 38, 0.25); }
+    }
+
+    /* Live Update Status Log Box */
+    .sync-log-box {
+      display: none;
+      background: #EFF6FF;
+      border-bottom: 1px solid #BFDBFE;
+      padding: 10px 0;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #1D4ED8;
+    }
+    .sync-log-box.visible {
+      display: block;
+    }
+    .sync-log-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sync-log-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Global Search Hero */
+    .search-hero {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      padding: 24px 0 18px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .search-bar-wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 13px 20px 13px 50px;
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .search-input::placeholder {
+      color: #94A3B8;
+    }
+    .search-input:focus {
+      border-color: var(--palo-orange);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px var(--palo-orange-glow);
+    }
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--palo-cyan);
+      pointer-events: none;
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Search Results Drawer / Card */
+    .search-results-panel {
+      display: none;
+      max-width: 880px;
+      margin: 12px auto 0 auto;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+    .search-results-panel.open {
+      display: block;
+    }
+    .search-item {
+      padding: 14px 18px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .search-item:hover {
+      background: #F8FAFC;
+    }
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Main App Layout */
+    main {
+      flex: 1;
+      padding: 24px 0 48px 0;
+    }
+
+    /* Product Tabs */
+    .tabs-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid #E2E8F0;
+      margin-bottom: 22px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+    .tab-btn.active {
+      color: var(--text-main);
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #FA582D 0%, #0284C7 100%);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .tab-count-badge {
+      background: #E2E8F0;
+      border: 1px solid #CBD5E1;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      color: #475569;
+    }
+    .tab-btn.active .tab-count-badge {
+      background: var(--palo-orange);
+      border-color: var(--palo-orange);
+      color: #FFFFFF;
+    }
+
+    /* Latest Firmware Releases Showcase Card */
+    .latest-releases-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-top: 3px solid var(--palo-cyan);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .latest-releases-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .latest-releases-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .latest-releases-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .latest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .latest-fw-card {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+    .latest-fw-card:hover {
+      background: #FFFFFF;
+      border-color: var(--palo-cyan);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.1);
+      transform: translateY(-1px);
+    }
+    .latest-fw-card.active {
+      background: #FFF7F5;
+      border-color: var(--palo-orange);
+      box-shadow: 0 0 0 2px var(--palo-orange-glow);
+    }
+    .latest-fw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .latest-branch-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0369A1;
+      background: #E0F2FE;
+      border: 1px solid #BAE6FD;
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+    .latest-cve-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .latest-cve-pill.safe {
+      background: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+    }
+    .latest-cve-pill.warn {
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 1px solid #FECACA;
+    }
+    .latest-fw-ver {
+      font-family: Consolas, monospace;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+    .latest-fw-date {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Version Selection Bar */
+    .controls-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .selector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 768px) {
+      .selector-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .form-select, .form-input {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-select:focus, .form-input:focus {
+      border-color: var(--palo-orange);
+      box-shadow: 0 0 0 3px var(--palo-orange-glow);
+    }
+
+    /* Branch Chips */
+    .branch-chips-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+    .branch-label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .branch-chip {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      color: var(--text-secondary);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .branch-chip:hover {
+      background: #EFF6FF;
+      color: #0369A1;
+      border-color: #7DD3FC;
+    }
+    .branch-chip.active {
+      background: var(--palo-orange);
+      border-color: var(--palo-orange);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px var(--palo-orange-glow);
+    }
+
+    /* Version Chips with Visible Release Date & CVE Count */
+    .version-chips-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 4px 6px 4px 2px;
+    }
+    .ver-chip {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      color: var(--text-main);
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+    }
+    .ver-chip:hover {
+      background: #FFFFFF;
+      border-color: var(--palo-cyan);
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.1);
+    }
+    .ver-chip.active {
+      background: #FFF4F0;
+      border-color: var(--palo-orange);
+      color: var(--text-main);
+      box-shadow: 0 0 0 2px var(--palo-orange-glow);
+    }
+    .ver-chip-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ver-chip-name {
+      font-family: Consolas, monospace;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+    .ver-chip.active .ver-chip-name {
+      color: #C2410C;
+    }
+    .ver-chip-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+    .ver-chip.active .ver-chip-date {
+      color: #9A3412;
+      font-weight: 600;
+    }
+    .ver-chip-latest-dot {
+      font-size: 10px;
+      font-weight: 800;
+      background: #0284C7;
+      color: #FFFFFF;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-left: 4px;
+    }
+    .ver-chip-train-dot {
+      font-size: 9.5px;
+      font-weight: 800;
+      background: #0D9488;
+      color: #FFFFFF;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-left: 4px;
+    }
+    .active-trains-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed #CBD5E1;
+    }
+    .active-trains-header {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .active-trains-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .ver-chip-cnt {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #FFEDD5;
+      color: #C2410C;
+      border: 1px solid #FDBA74;
+    }
+    .ver-chip-cnt.zero {
+      background: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+    }
+    .ver-chip.active .ver-chip-cnt {
+      background: var(--palo-orange);
+      color: #FFFFFF;
+      border-color: var(--palo-orange);
+    }
+    .ver-chip.active .ver-chip-cnt.zero {
+      background: #059669;
+      color: #FFFFFF;
+      border-color: #059669;
+    }
+
+    /* Release Date Banner */
+    .release-date-banner {
+      background: linear-gradient(90deg, #FFF7F5 0%, #FFFFFF 100%);
+      border: 1px solid #FED7AA;
+      border-left: 5px solid var(--palo-orange);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .release-date-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .release-icon {
+      font-size: 26px;
+      line-height: 1.2;
+    }
+    .release-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+    .release-date-thai {
+      color: #C2410C;
+      font-weight: 800;
+      display: block;
+      margin-top: 2px;
+      font-size: 16px;
+    }
+    .release-badge-age {
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #E0F2FE;
+      border: 1px solid #BAE6FD;
+      color: #0369A1;
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+
+    /* Metrics Overview Cards */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 768px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-card.crit {
+      border-top: 4px solid var(--sev-crit-border);
+    }
+    .metric-card.high {
+      border-top: 4px solid var(--palo-orange);
+    }
+    .metric-card.total {
+      border-top: 4px solid var(--palo-cyan);
+    }
+    .metric-info h4 {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .metric-number {
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .metric-number.crit { color: var(--sev-crit-text); }
+    .metric-number.high { color: var(--sev-high-text); }
+    .metric-number.total { color: var(--palo-cyan); }
+
+    /* Recommendation Box */
+    .recommendation-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .rec-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .rec-safe-box {
+      background: var(--palo-green-bg);
+      border: 1px solid var(--palo-green-border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #065F46;
+    }
+    .rec-safe-icon {
+      font-size: 26px;
+      color: var(--palo-green);
+    }
+    .rec-paths-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .rec-paths-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .rec-path-box {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 18px 20px;
+      position: relative;
+    }
+    .rec-path-box.primary {
+      border-color: #FDBA74;
+      background: #FFF7ED;
+    }
+    .rec-path-box.secondary {
+      border-color: #BAE6FD;
+      background: #F0F9FF;
+    }
+    .rec-path-badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .rec-path-box.primary .rec-path-badge {
+      background: var(--palo-orange);
+      color: #FFFFFF;
+    }
+    .rec-path-box.secondary .rec-path-badge {
+      background: #0284C7;
+      color: #FFFFFF;
+    }
+    .rec-ver-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      font-family: Consolas, monospace;
+    }
+    .rec-ver-date {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0369A1;
+      margin-bottom: 8px;
+    }
+    .rec-ver-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* CVE Table Section */
+    .table-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .table-header-bar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #F8FAFC;
+    }
+    .table-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .table-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tbl-filter-btn {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tbl-filter-btn:hover {
+      color: var(--text-main);
+      background: #F1F5F9;
+    }
+    .tbl-filter-btn.active {
+      background: #0284C7;
+      color: #FFFFFF;
+      border-color: #0284C7;
+    }
+
+    .cve-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .cve-table th {
+      background: #F1F5F9;
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 13px 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 11.5px;
+      letter-spacing: 0.4px;
+      border-bottom: 2px solid var(--border-color);
+    }
+    .cve-table td {
+      padding: 16px 16px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: top;
+      line-height: 1.65;
+    }
+    .cve-table tr:hover td {
+      background: #F8FAFC;
+    }
+    .cve-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cve-title-text {
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 14px;
+      display: block;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    .cve-desc-text {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.65;
+      display: block;
+    }
+    .fix-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    /* Severity Badges */
+    .sev-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 5px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .sev-badge.CRITICAL {
+      background: var(--sev-crit-bg);
+      border: 1px solid var(--sev-crit-border);
+      color: var(--sev-crit-text);
+    }
+    .sev-badge.HIGH {
+      background: var(--sev-high-bg);
+      border: 1px solid var(--sev-high-border);
+      color: var(--sev-high-text);
+    }
+
+    .cvss-pill {
+      font-family: Consolas, monospace;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: var(--text-main);
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .cve-link {
+      color: #D94118;
+      text-decoration: none;
+      font-weight: 800;
+      font-family: Consolas, monospace;
+      font-size: 13.5px;
+    }
+    .cve-link:hover {
+      text-decoration: underline;
+      color: var(--palo-orange);
+    }
+
+    .fix-tag {
+      display: inline-block;
+      background: #ECFDF5;
+      border: 1px solid #6EE7B7;
+      color: #065F46;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 5px;
+      line-height: 1.45;
+    }
+    .fix-tag-date {
+      display: block;
+      font-family: var(--font-stack);
+      font-size: 11px;
+      font-weight: 600;
+      color: #047857;
+      margin-top: 2px;
+    }
+
+    /* Modal / Drawer */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      max-width: 840px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #F8FAFC;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+    .modal-close {
+      background: #E2E8F0;
+      border: none;
+      color: #475569;
+      font-size: 22px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .modal-close:hover {
+      background: #CBD5E1;
+      color: var(--text-main);
+    }
+    .modal-body {
+      padding: 24px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+    .modal-section {
+      margin-bottom: 22px;
+    }
+    .modal-section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: #C2410C;
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+    .modal-pre {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-main);
+      line-height: 1.7;
+    }
+    .aff-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      padding: 12px;
+      border-radius: 8px;
+    }
+    .aff-pill {
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: var(--text-secondary);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* Footer */
+    footer {
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-color);
+      padding: 20px 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: auto;
+    }
+    footer a {
+      color: var(--palo-cyan);
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Page Navigation Switcher */
+    .page-nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: var(--text-secondary);
+    }
+    .nav-pill:hover {
+      background: #EFF6FF;
+      color: #0369A1;
+      border-color: #7DD3FC;
+    }
+    .nav-pill.active {
+      background: linear-gradient(135deg, #FA582D 0%, #E0461B 100%);
+      color: #FFFFFF;
+      border-color: #E0461B;
+      box-shadow: 0 2px 10px var(--palo-orange-glow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Live Sync Status Banner -->
+  <div id="syncLogBox" class="sync-log-box">
+    <div class="container sync-log-content">
+      <div class="sync-log-text">
+        <span style="color:var(--palo-orange);font-weight:bold;">● SYNCING:</span> 
+        <span id="syncLogMsg">กำลังติดต่อ Palo Alto Networks PSIRT...</span>
+      </div>
+      <div>
+        <button class="btn btn-stop active" style="padding:4px 10px;font-size:11px;" onclick="stopUpdate()">⏹ สั่งหยุดทันที</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header>
+    <div class="container navbar">
+      <div class="logo-section">
+        <div class="brand-logo-wrap">
+          <!-- Palo Alto Networks Hex / Precision Ribbon Icon -->
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="6" fill="#142132"/>
+            <path d="M7 11L16 6L25 11V21L16 26L7 21V11Z" stroke="#00C0F3" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16 6V26" stroke="#FA582D" stroke-width="2"/>
+            <path d="M7 11L25 21" stroke="#00C0F3" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <path d="M25 11L7 21" stroke="#FA582D" stroke-width="1.5"/>
+            <circle cx="16" cy="16" r="3" fill="#FA582D"/>
+          </svg>
+          <span class="brand-palo">palo</span><span class="brand-alto">alto</span>
+        </div>
+        <span class="brand-sub">CVE ADVISORY CHECKER</span>
+      </div>
+
+      <div class="header-actions">
+        <!-- Page Navigation Switcher -->
+        <div class="page-nav-pills">
+          <a href="index.html" class="nav-pill active">
+            <span>🛡️ หน้าตรวจสอบ CVE</span>
+          </a>
+          <a href="upgrade.html" id="navLinkUpgradePage" class="nav-pill">
+            <span>🚀 หน้าขั้นตอนการ Upgrade &amp; Upgrade Step</span>
+          </a>
+        </div>
+
+        <div class="updated-badge" id="updatedBadge">
+          <span>🕒 อัปเดตล่าสุด:</span>
+          <strong id="updatedTimeText">-</strong>
+        </div>
+
+        <!-- Dual Control Buttons (Always visible side-by-side) -->
+        <button id="btnUpdate" class="btn btn-orange" onclick="startUpdate()">
+          <span>🔄 Update ข้อมูล</span>
+        </button>
+        <button id="btnStop" class="btn btn-stop" onclick="stopUpdate()" disabled>
+          <span>⏹ หยุด Update</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Quick Search Hero -->
+  <section class="search-hero">
+    <div class="container">
+      <div class="search-bar-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input 
+          type="text" 
+          id="globalSearchInput" 
+          class="search-input" 
+          placeholder="ค้นหาด่วนข้ามผลิตภัณฑ์: พิมพ์ CVE ID (เช่น CVE-2024-3400), คำค้นหา (rce, vpn, auth bypass) หรือเลขเวอร์ชัน..."
+          oninput="handleGlobalSearch(this.value)"
+        >
+      </div>
+
+      <!-- Instant Search Results Panel -->
+      <div id="searchResultsPanel" class="search-results-panel"></div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- Product Tabs (PAN-OS, Panorama, GlobalProtect) -->
+    <div class="tabs-wrapper">
+      <button class="tab-btn active" id="tab-panos" onclick="switchProduct('panos')">
+        <span>PAN-OS (Next-Gen Firewall)</span>
+        <span class="tab-count-badge" id="badge-count-panos">0</span>
+      </button>
+      <button class="tab-btn" id="tab-panorama" onclick="switchProduct('panorama')">
+        <span>Panorama</span>
+        <span class="tab-count-badge" id="badge-count-panorama">0</span>
+      </button>
+      <button class="tab-btn" id="tab-globalprotect" onclick="switchProduct('globalprotect')">
+        <span>GlobalProtect</span>
+        <span class="tab-count-badge" id="badge-count-globalprotect">0</span>
+      </button>
+    </div>
+
+    <!-- Latest Released Firmwares per Branch + CVE Status -->
+    <div class="latest-releases-card" id="latestReleasesCard">
+      <div class="latest-releases-header">
+        <div class="latest-releases-title">
+          <span>🆕 Firmware ล่าสุดที่ออกในแต่ละ Branch &amp; ผลตรวจ CVE</span>
+        </div>
+        <div class="latest-releases-sub">
+          คลิกที่การ์ดเพื่อตรวจสอบรายละเอียด CVE และวันที่ออกของ Firmware นั้นทันที (ซิงค์ครบทั้ง endoflife.date และ Palo Alto TechDocs เมื่อกดปุ่ม Update ข้อมูล)
+        </div>
+      </div>
+      <div class="latest-grid" id="latestReleasesGrid"></div>
+
+      <!-- Active Maintenance Trains (e.g. 11.1.16-h6, 11.1.13-h18, 11.1.10-h38...) -->
+      <div class="active-trains-section" id="activeTrainsSection" style="display:none;">
+        <div class="active-trains-header">
+          <span id="activeTrainsTitle">📌 รุ่น Hotfix ล่าสุดของแต่ละ Maintenance Train</span>
+          <span style="font-size:11.5px;font-weight:600;color:var(--text-muted);">รวมรุ่นแก้ Bug / Hotfix ล่าสุดในทุกสายย่อยของ Branch ที่เลือก</span>
+        </div>
+        <div class="active-trains-grid" id="activeTrainsGrid"></div>
+      </div>
+    </div>
+
+    <!-- Firmware Version Selector Card -->
+    <div class="controls-card">
+      <div class="selector-grid">
+        <!-- Dropdown Selector with Release Date in options -->
+        <div>
+          <label class="field-label" for="versionSelect">เลือก Firmware Version จากรายการ (พร้อมวันที่ออก):</label>
+          <select id="versionSelect" class="form-select" onchange="onVersionSelected(this.value)">
+            <option value="">-- กรุณาเลือกเวอร์ชัน --</option>
+          </select>
+        </div>
+
+        <!-- Free-text Input for Custom Version -->
+        <div>
+          <label class="field-label" for="versionInput">หรือพิมพ์ระบุเลข Version เอง:</label>
+          <input 
+            type="text" 
+            id="versionInput" 
+            class="form-input" 
+            placeholder="ตัวอย่างเช่น 10.2.4, 11.1.2, 6.2.1"
+            onkeydown="if(event.key==='Enter') onCustomVersionEnter(this.value)"
+            onblur="if(this.value.trim()) onCustomVersionEnter(this.value)"
+          >
+        </div>
+      </div>
+
+      <!-- Quick Branch Selector Chips -->
+      <div class="branch-chips-row">
+        <span class="branch-label">เลือกดูตาม Branch (แสดงวันที่ออกของแต่ละ Firmware • ตัวเลขส้ม = จำนวน CVE, สีเขียว = ปลอดภัย):</span>
+        <div id="branchChipsContainer" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+
+      <!-- Available Versions in Selected Branch with Visible Release Dates & CVE counts -->
+      <div class="version-chips-wrap" id="versionChipsWrap"></div>
+    </div>
+
+    <!-- Release Date Banner -->
+    <div id="releaseDateBanner" class="release-date-banner">
+      <div class="release-date-main">
+        <span class="release-icon">📅</span>
+        <div>
+          <div class="release-title">
+            วันที่ออก Firmware ให้ใช้งาน:
+            <span class="release-date-thai" id="releaseDateThaiText">-</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;line-height:1.5;">
+            สำหรับเวอร์ชัน: <strong id="bannerTargetVer" style="color:var(--text-main);font-family:Consolas,monospace;">-</strong>
+          </div>
+        </div>
+      </div>
+      <div class="release-badge-age" id="releaseAgeBadge">-</div>
+    </div>
+
+    <!-- Metrics Cards (Critical, High, Total Affected) -->
+    <div class="metrics-grid">
+      <div class="metric-card crit">
+        <div class="metric-info">
+          <h4>Critical Severity CVEs</h4>
+          <div class="metric-number crit" id="metricCrit">0</div>
+        </div>
+        <div style="color:var(--sev-crit-text);font-size:32px;">⚠️</div>
+      </div>
+
+      <div class="metric-card high">
+        <div class="metric-info">
+          <h4>High Severity CVEs</h4>
+          <div class="metric-number high" id="metricHigh">0</div>
+        </div>
+        <div style="color:var(--palo-orange);font-size:32px;">🔥</div>
+      </div>
+
+      <div class="metric-card total">
+        <div class="metric-info">
+          <h4>Total Affected CVEs</h4>
+          <div class="metric-number total" id="metricTotal">0</div>
+        </div>
+        <div style="color:var(--palo-cyan);font-size:32px;">🛡️</div>
+      </div>
+    </div>
+
+    <!-- Smart Upgrade Recommendation Box -->
+    <div class="recommendation-card" id="recommendationCard">
+      <div class="rec-header" style="justify-content:space-between;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span>💡 คำแนะนำในการอัปเกรดความปลอดภัย (Smart Recommendation)</span>
+        </div>
+        <a href="upgrade.html" id="btnRecToUpgradePage" class="btn" style="background:#E0F2FE;color:#0369A1;border:1px solid #7DD3FC;padding:6px 14px;font-size:12.5px;">
+          <span>🚀 ไปหน้าขั้นตอนการ Upgrade &amp; Upgrade Step ➔</span>
+        </a>
+      </div>
+      <div id="recContent">
+        <!-- Filled dynamically -->
+      </div>
+    </div>
+
+    <!-- CVE Details Table -->
+    <div class="table-section">
+      <div class="table-header-bar">
+        <div class="table-title">
+          <span>รายการ CVE ระดับ High & Critical ที่ได้รับผลกระทบ</span>
+          <span style="font-size:12px;color:var(--text-muted);font-weight:normal;" id="tableSubCount">(0 รายการ)</span>
+        </div>
+        <div class="table-filter-group">
+          <button class="tbl-filter-btn active" onclick="filterTableSev('ALL')">ทั้งหมด</button>
+          <button class="tbl-filter-btn" onclick="filterTableSev('CRITICAL')">เฉพาะ Critical</button>
+          <button class="tbl-filter-btn" onclick="filterTableSev('HIGH')">เฉพาะ High</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="cve-table">
+          <thead>
+            <tr>
+              <th style="width: 150px;">CVE ID / Advisory</th>
+              <th style="width: 100px;">Severity</th>
+              <th style="width: 80px;">CVSS</th>
+              <th style="width: 110px;">วันที่ประกาศ</th>
+              <th>หัวข้อและรายละเอียดช่องโหว่</th>
+              <th style="width: 200px;">เวอร์ชันที่แก้ไข (Fixed)</th>
+              <th style="width: 90px;text-align:center;">รายละเอียด</th>
+            </tr>
+          </thead>
+          <tbody id="cveTableBody">
+            <tr>
+              <td colspan="7" style="text-align:center;padding:32px;color:#777;">
+                กำลังโหลดข้อมูล...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Advisory Details Modal -->
+  <div id="detailModal" class="modal-overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="modalAdvId">CVE Details</div>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>Palo Alto Networks Vulnerability & Firmware Advisory Checker • Zero-dependency Local First Tool</p>
+      <p style="margin-top:4px;">แหล่งข้อมูล: Palo Alto Networks PSIRT Advisories (security.paloaltonetworks.com)</p>
+    </div>
+  </footer>
+
+  <!-- Include Local Database -->
+  <script src="data.js"></script>
+
+  <!-- Application Logic -->
+  <script>
+    // State
+    let currentProduct = 'panos';
+    let currentVersion = '';
+    let currentBranchFilter = '';
+    let currentTableSevFilter = 'ALL';
+    let updatePollTimer = null;
+    let isUpdating = false;
+
+    // Normalize helper
+    const norm = (x) => Array.isArray(x) ? x : (x !== null && x !== undefined && x !== '' ? [x] : []);
+
+    // Thai Month Names
+    const THAI_MONTHS_FULL = ['', 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const THAI_MONTHS_SHORT = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    // Format Date string YYYY-MM-DD to Full Thai Format
+    function formatThaiDateDetailed(isoDateStr) {
+      if (!isoDateStr) return 'ไม่ระบุวันที่ในฐานข้อมูล (สามารถดูรายละเอียด CVE ด้านล่าง)';
+      const parts = String(isoDateStr).split('-');
+      if (parts.length < 3) return isoDateStr;
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      if (isNaN(y) || isNaN(m) || isNaN(d)) return isoDateStr;
+
+      const thaiMonth = THAI_MONTHS_FULL[m] || '';
+      const thaiYear = y + 543;
+      return `วันที่ ${d} เดือน ${thaiMonth} ปี ค.ศ. ${y} (พ.ศ. ${thaiYear}) [${isoDateStr}]`;
+    }
+
+    // Format Date string for Dropdown option
+    function formatShortDate(isoDateStr) {
+      if (!isoDateStr) return '';
+      const parts = String(isoDateStr).split('-');
+      if (parts.length < 3) return isoDateStr;
+      const y = parts[0];
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      const sMonth = THAI_MONTHS_SHORT[m] || parts[1];
+      return `${d} ${sMonth} ${y}`;
+    }
+
+    // Calculate Age string
+    function calculateReleaseAge(isoDateStr) {
+      if (!isoDateStr) return 'พร้อมตรวจสอบ';
+      const rel = new Date(isoDateStr);
+      if (isNaN(rel.getTime())) return 'พร้อมตรวจสอบ';
+      const now = new Date();
+      const diffMs = now - rel;
+      if (diffMs < 0) return 'เพิ่งปล่อยออกเมื่อเร็วๆ นี้';
+      
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      if (diffDays < 30) return `ปล่อยเมื่อ ${diffDays} วันที่แล้ว`;
+      
+      const months = Math.floor(diffDays / 30.4375);
+      if (months < 12) return `ปล่อยออกมาแล้วประมาณ ${months} เดือน`;
+      
+      const years = Math.floor(months / 12);
+      const remMonths = months % 12;
+      return remMonths > 0 
+        ? `ปล่อยออกมาแล้วประมาณ ${years} ปี ${remMonths} เดือน`
+        : `ปล่อยออกมาแล้วประมาณ ${years} ปี`;
+    }
+
+    // Clean version string
+    function cleanVer(v) {
+      if (!v) return '';
+      return String(v).replace(/^(PAN-OS|Panorama|GlobalProtect\s*(UWP)?\s*(App)?)\s*/i, '').trim();
+    }
+
+    // Parse version into components (supports both -hX hotfix and -cX client builds)
+    function parseVerObj(s) {
+      const clean = cleanVer(s);
+      const parts = clean.split(/[-.]/);
+      const m1 = parseInt((parts[0] || '0').replace(/\D/g, ''), 10) || 0;
+      const m2 = parseInt((parts[1] || '0').replace(/\D/g, ''), 10) || 0;
+      const m3 = parseInt((parts[2] || '0').replace(/\D/g, ''), 10) || 0;
+      const hMatch = clean.match(/-[hc](\d+)/i);
+      const h = hMatch ? parseInt(hMatch[1], 10) : 0;
+      return { m1, m2, m3, h, base: `${m1}.${m2}.${m3}`, branch: `${m1}.${m2}` };
+    }
+
+    // Escape HTML for safe rendering
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Format text with clean line breaks for easier reading
+    function formatReadableText(text, maxLen = 0) {
+      let s = String(text || '').trim();
+      if (!s) return 'ไม่มีรายละเอียด';
+      if (maxLen > 0 && s.length > maxLen) {
+        s = s.substring(0, maxLen).trim() + '...';
+      }
+      // Escape HTML first, then insert clean breaks at newlines and sentence boundaries for dense blocks
+      const escaped = escapeHtml(s);
+      if (escaped.includes('\n')) {
+        return escaped.replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
+      }
+      // Break dense single-paragraph English descriptions after ". " when long
+      return escaped.replace(/\.\s+(?=[A-Z])/g, '.<br>');
+    }
+
+    // Version comparator (Major.Minor.Patch-hX)
+    function compareVersions(v1, v2) {
+      if (!v1 || !v2) return 0;
+      const p1 = parseVerObj(v1);
+      const p2 = parseVerObj(v2);
+
+      if (p1.m1 !== p2.m1) return p1.m1 - p2.m1;
+      if (p1.m2 !== p2.m2) return p1.m2 - p2.m2;
+      if (p1.m3 !== p2.m3) return p1.m3 - p2.m3;
+      return p1.h - p2.h;
+    }
+
+    // Get Branch string (e.g. "10.2.4-h16" -> "10.2")
+    function getBranch(v) {
+      if (!v) return '';
+      const parts = cleanVer(v).split('.');
+      if (parts.length >= 2) return `${parts[0]}.${parts[1]}`;
+      return parts[0] || '';
+    }
+
+    // Check if a given version is affected by an advisory
+    function isVersionAffected(adv, targetVer) {
+      if (!targetVer || !adv) return false;
+      const cleanTarget = cleanVer(targetVer);
+      const targetObj = parseVerObj(cleanTarget);
+      const targetBranch = targetObj.branch;
+
+      // Check 1: Explicit match in affected_list
+      const affList = norm(adv.affList);
+      if (affList.length > 0) {
+        for (const item of affList) {
+          if (cleanVer(item).toLowerCase() === cleanTarget.toLowerCase()) {
+            return true;
+          }
+        }
+      }
+
+      // Check 2: Ranges matching
+      const ranges = norm(adv.ranges);
+      if (ranges.length > 0) {
+        for (const r of ranges) {
+          if (!r) continue;
+          const rVer = cleanVer(r.version || '');
+          const rBranch = getBranch(rVer);
+          if (rBranch && rBranch !== targetBranch && /^\d+\.\d+/.test(rVer)) {
+            continue;
+          }
+
+          const affStr = String(r.affected || '').trim();
+          if (!affStr || affStr.toLowerCase() === 'none') continue;
+          if (affStr.toLowerCase() === 'all' && rBranch === targetBranch) return true;
+
+          const ltMatches = [...affStr.matchAll(/<(=?)\s*(\d+\.\d+\.\d+(?:-[hc]\d+)?)/g)];
+          if (ltMatches.length > 0) {
+            const samePatchClause = ltMatches.find(m => parseVerObj(m[2]).base === targetObj.base);
+            if (samePatchClause) {
+              const isLte = samePatchClause[1] === '=';
+              const bound = samePatchClause[2];
+              const cmp = compareVersions(cleanTarget, bound);
+              if (isLte ? cmp <= 0 : cmp < 0) return true;
+            } else {
+              const branchBounds = ltMatches
+                .filter(m => parseVerObj(m[2]).branch === targetBranch)
+                .sort((a, b) => compareVersions(b[2], a[2]));
+              if (branchBounds.length > 0) {
+                const top = branchBounds[0];
+                const isLte = top[1] === '=';
+                const cmp = compareVersions(cleanTarget, top[2]);
+                if (isLte ? cmp <= 0 : cmp < 0) return true;
+              }
+            }
+          }
+        }
+      }
+
+      // Check 3: Fixed versions in same branch
+      const fixes = norm(adv.fixes);
+      if (fixes.length > 0) {
+        const branchFixes = fixes.filter(f => getBranch(f) === targetBranch);
+        if (branchFixes.length > 0) {
+          const samePatchFix = branchFixes.find(f => parseVerObj(f).base === targetObj.base);
+          if (samePatchFix) {
+            if (compareVersions(cleanTarget, samePatchFix) < 0) return true;
+          } else {
+            const sortedFixes = branchFixes.slice().sort((a, b) => compareVersions(b, a));
+            if (compareVersions(cleanTarget, sortedFixes[0]) < 0) {
+              return true;
+            }
+          }
+        }
+      }
+
+      return false;
+    }
+
+    // Find Fixed version for a specific branch & target version
+    function getFixedVersionForBranch(adv, targetVer) {
+      const targetObj = parseVerObj(targetVer);
+      const branch = targetObj.branch;
+      const fixes = norm(adv.fixes).filter(f => getBranch(f) === branch);
+      if (fixes.length > 0) {
+        const samePatch = fixes.filter(f => parseVerObj(f).base === targetObj.base && compareVersions(f, targetVer) > 0);
+        if (samePatch.length > 0) {
+          samePatch.sort(compareVersions);
+          return samePatch[0];
+        }
+        const higherFixes = fixes.filter(f => compareVersions(f, targetVer) > 0);
+        if (higherFixes.length > 0) {
+          higherFixes.sort(compareVersions);
+          return higherFixes[0];
+        }
+        fixes.sort(compareVersions);
+        return fixes[fixes.length - 1];
+      }
+      return null;
+    }
+
+    // Get all advisories for product
+    function getProductAdvisories(prodKey) {
+      return norm((window.CVE_DATA || {})[prodKey || currentProduct]);
+    }
+
+    // Get all versions for product
+    function getProductVersions(prodKey) {
+      const vObj = (window.CVE_DATA || {}).versions || {};
+      return norm(vObj[prodKey || currentProduct]);
+    }
+
+    // Get latest released firmwares per branch for product
+    function getLatestReleasesForProduct(prodKey) {
+      const key = prodKey || currentProduct;
+      const lrObj = (window.CVE_DATA || {}).latestReleases || {};
+      const list = norm(lrObj[key]);
+      if (list.length > 0) return list;
+
+      // Fallback: derive latest per branch from version list
+      const vList = getProductVersions(key);
+      const dates = (window.CVE_DATA || {}).dates || {};
+      const seen = new Set();
+      const out = [];
+      vList.forEach(v => {
+        const b = getBranch(v);
+        if (b && !seen.has(b)) {
+          seen.add(b);
+          out.push({ branch: b, version: v, releaseDate: dates[v] || '' });
+        }
+      });
+      return out;
+    }
+
+    // Render Latest Released Firmwares Grid with CVE check status & release dates
+    function renderLatestReleasesGrid(prodKey) {
+      const grid = document.getElementById('latestReleasesGrid');
+      const card = document.getElementById('latestReleasesCard');
+      if (!grid || !card) return;
+
+      const latestList = getLatestReleasesForProduct(prodKey);
+      if (latestList.length === 0) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+
+      const advList = getProductAdvisories(prodKey);
+      const dates = (window.CVE_DATA || {}).dates || {};
+
+      grid.innerHTML = latestList.map(item => {
+        const ver = item.version;
+        const relDate = item.releaseDate || dates[ver] || '';
+        const dateLabel = relDate ? formatShortDate(relDate) : 'ไม่ระบุวันที่';
+        const cveCnt = advList.filter(a => isVersionAffected(a, ver)).length;
+        const isSafe = cveCnt === 0;
+        const isActive = ver === currentVersion;
+
+        return `
+          <button class="latest-fw-card ${isActive ? 'active' : ''}" data-latest-ver="${escapeHtml(ver)}" onclick="onVersionSelected('${escapeHtml(ver)}')">
+            <div class="latest-fw-top">
+              <span class="latest-branch-pill">Branch ${escapeHtml(item.branch)}.x</span>
+              <span class="latest-cve-pill ${isSafe ? 'safe' : 'warn'}">${isSafe ? '✔ ปลอดภัย (0 CVE)' : `⚠️ ${cveCnt} CVE`}</span>
+            </div>
+            <div class="latest-fw-ver">${escapeHtml(ver)}</div>
+            <div class="latest-fw-date">📅 ออกเมื่อ: <strong>${escapeHtml(dateLabel)}</strong></div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Get latest maintenance train releases for a specific branch
+    function getLatestTrainsForBranch(prodKey, branch) {
+      const key = prodKey || currentProduct;
+      const ltObj = ((window.CVE_DATA || {}).latestTrains || {})[key] || {};
+      const fromData = norm(ltObj[branch]);
+      if (fromData.length > 0) return fromData;
+
+      // Fallback: derive latest per X.Y.Z train from version list
+      const vList = getProductVersions(key).filter(v => getBranch(v) === branch);
+      const dates = (window.CVE_DATA || {}).dates || {};
+      const seen = new Set();
+      const out = [];
+      vList.forEach(v => {
+        const base = parseVerObj(v).base;
+        if (!seen.has(base)) {
+          seen.add(base);
+          out.push({ train: base, version: v, releaseDate: dates[v] || '' });
+        }
+      });
+      return out;
+    }
+
+    // Render Active Maintenance Trains for Selected Branch (e.g. 11.1.16-h6, 11.1.13-h18, 11.1.10-h38...)
+    function renderActiveTrainsForBranch(branch) {
+      const sec = document.getElementById('activeTrainsSection');
+      const grid = document.getElementById('activeTrainsGrid');
+      const title = document.getElementById('activeTrainsTitle');
+      if (!sec || !grid || !title) return;
+
+      const trains = getLatestTrainsForBranch(currentProduct, branch);
+      // Prioritize trains with hotfixes (-h / -c) plus newest train, up to 8 cards
+      const hotfixTrains = trains.filter((t, idx) => idx === 0 || /-[hc]\d+/i.test(t.version));
+      const displayList = (hotfixTrains.length > 0 ? hotfixTrains : trains).slice(0, 8);
+
+      if (displayList.length <= 1) {
+        sec.style.display = 'none';
+        return;
+      }
+
+      sec.style.display = 'block';
+      title.textContent = `📌 รุ่น Hotfix ล่าสุดของแต่ละ Maintenance Train ใน Branch ${branch}.x`;
+
+      const advList = getProductAdvisories(currentProduct);
+      const dates = (window.CVE_DATA || {}).dates || {};
+
+      grid.innerHTML = displayList.map(item => {
+        const ver = item.version;
+        const relDate = item.releaseDate || dates[ver] || '';
+        const dateLabel = relDate ? formatShortDate(relDate) : 'ไม่ระบุวันที่';
+        const cveCnt = advList.filter(a => isVersionAffected(a, ver)).length;
+        const isSafe = cveCnt === 0;
+        const isActive = ver === currentVersion;
+
+        return `
+          <button class="latest-fw-card ${isActive ? 'active' : ''}" data-latest-ver="${escapeHtml(ver)}" onclick="onVersionSelected('${escapeHtml(ver)}')">
+            <div class="latest-fw-top">
+              <span class="latest-branch-pill" style="background:#CCFBF1;color:#0F766E;border-color:#99F6E4;">Train ${escapeHtml(item.train)}</span>
+              <span class="latest-cve-pill ${isSafe ? 'safe' : 'warn'}">${isSafe ? '✔ ปลอดภัย (0 CVE)' : `⚠️ ${cveCnt} CVE`}</span>
+            </div>
+            <div class="latest-fw-ver">${escapeHtml(ver)}</div>
+            <div class="latest-fw-date">📅 ออกเมื่อ: <strong>${escapeHtml(dateLabel)}</strong></div>
+          </button>
+        `;
+      }).join('');
+    }
+    function initApp() {
+      if (!window.CVE_DATA) {
+        window.CVE_DATA = { panos: [], panorama: [], globalprotect: [], versions: { panos: [], panorama: [], globalprotect: [] }, dates: {} };
+      }
+
+      // Update badge
+      const updatedStr = window.CVE_DATA.updatedThai || window.CVE_DATA.updated || 'ยังไม่มีข้อมูล';
+      document.getElementById('updatedTimeText').textContent = updatedStr;
+
+      // Update tab count badges
+      document.getElementById('badge-count-panos').textContent = getProductAdvisories('panos').length;
+      document.getElementById('badge-count-panorama').textContent = getProductAdvisories('panorama').length;
+      document.getElementById('badge-count-globalprotect').textContent = getProductAdvisories('globalprotect').length;
+
+      // Check URL query params (?product=panos&ver=11.1.2)
+      const params = new URLSearchParams(window.location.search);
+      const qProd = params.get('product');
+      const qVer = params.get('ver');
+      if (qProd && ['panos', 'panorama', 'globalprotect'].includes(qProd)) {
+        currentProduct = qProd;
+      }
+
+      // Render product
+      switchProduct(currentProduct || 'panos', qVer);
+
+      // Check server sync status immediately
+      checkServerStatus();
+    }
+
+    // Switch Product Tab
+    function switchProduct(prodKey, explicitVer) {
+      currentProduct = prodKey;
+      currentVersion = '';
+
+      // Update Tab UI
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      const activeTab = document.getElementById(`tab-${prodKey}`);
+      if (activeTab) activeTab.classList.add('active');
+
+      // Render Latest Released Firmwares Grid
+      renderLatestReleasesGrid(prodKey);
+
+      // Get version list for this product
+      const vList = getProductVersions(prodKey);
+      const dates = window.CVE_DATA.dates || {};
+
+      // Populate Dropdown
+      const select = document.getElementById('versionSelect');
+      select.innerHTML = '<option value="">-- กรุณาเลือก Firmware Version --</option>';
+
+      const advList = getProductAdvisories(prodKey);
+      vList.forEach(ver => {
+        const d = dates[ver] || '';
+        const dateFormatted = d ? ` — ${formatShortDate(d)}` : '';
+        const cveCnt = advList.filter(a => isVersionAffected(a, ver)).length;
+        const cntLabel = cveCnt > 0 ? ` (${cveCnt} CVE)` : ' (ปลอดภัย)';
+        const opt = document.createElement('option');
+        opt.value = ver;
+        opt.textContent = `${ver}${dateFormatted}${cntLabel}`;
+        select.appendChild(opt);
+      });
+
+      // Extract unique branches
+      const branches = [];
+      vList.forEach(v => {
+        const b = getBranch(v);
+        if (b && !branches.includes(b)) branches.push(b);
+      });
+
+      // Choose a default version that actually has CVEs so user sees data immediately
+      const preferredDefaults = {
+        panos: ['11.1.2', '10.2.4', '11.2.0', '11.0.4', '10.1.10'],
+        panorama: ['11.1.2', '10.2.4', '11.2.0', '11.0.4', '10.1.10'],
+        globalprotect: ['6.2.1', '6.1.0', '6.0.4', '5.2.8', '6.2.0']
+      };
+      let defaultVer = explicitVer ? cleanVer(explicitVer) : '';
+      if (!defaultVer) {
+        for (const cand of (preferredDefaults[prodKey] || [])) {
+          if (vList.includes(cand)) {
+            defaultVer = cand;
+            break;
+          }
+        }
+      }
+      if (!defaultVer) {
+        defaultVer = vList.find(v => advList.some(a => isVersionAffected(a, v))) || vList[0] || '';
+      }
+      const defaultBranch = getBranch(defaultVer) || branches[0] || '';
+
+      // Render Branch Chips
+      const branchContainer = document.getElementById('branchChipsContainer');
+      branchContainer.innerHTML = '';
+      branches.forEach(b => {
+        const chip = document.createElement('button');
+        chip.className = 'branch-chip' + (b === defaultBranch ? ' active' : '');
+        chip.textContent = `${b}.x`;
+        chip.dataset.branch = b;
+        chip.onclick = () => selectBranch(b);
+        branchContainer.appendChild(chip);
+      });
+
+      if (defaultBranch) {
+        selectBranch(defaultBranch, defaultVer);
+      } else if (defaultVer) {
+        selectVersion(defaultVer);
+      } else {
+        renderAnalysis('');
+      }
+    }
+
+    // Select Branch
+    function selectBranch(branch, explicitVer) {
+      currentBranchFilter = branch;
+      document.querySelectorAll('.branch-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.branch === branch);
+      });
+
+      const vList = getProductVersions(currentProduct);
+      const branchVers = vList.filter(v => getBranch(v) === branch);
+      const dates = window.CVE_DATA.dates || {};
+      const advList = getProductAdvisories(currentProduct);
+
+      let verToSelect = explicitVer || currentVersion;
+      if (!verToSelect || getBranch(verToSelect) !== branch) {
+        const mainWithCve = branchVers.find(v => !v.includes('-h') && advList.some(a => isVersionAffected(a, v)));
+        const anyWithCve = branchVers.find(v => advList.some(a => isVersionAffected(a, v)));
+        verToSelect = mainWithCve || anyWithCve || branchVers[0] || '';
+      }
+
+      // Render Active Maintenance Trains for this branch
+      renderActiveTrainsForBranch(branch);
+
+      // Render Version Chips with Visible Release Dates & CVE counts
+      const wrap = document.getElementById('versionChipsWrap');
+      wrap.innerHTML = '';
+
+      const latestVersSet = new Set(getLatestReleasesForProduct(currentProduct).map(x => x.version));
+      const latestTrainVersSet = new Set(getLatestTrainsForBranch(currentProduct, branch).filter(x => /-[hc]\d+/i.test(x.version)).map(x => x.version));
+
+      branchVers.forEach(v => {
+        const cveCnt = advList.filter(a => isVersionAffected(a, v)).length;
+        const btn = document.createElement('button');
+        btn.className = 'ver-chip' + (v === verToSelect ? ' active' : '');
+        btn.dataset.ver = v;
+        const d = dates[v] || '';
+        const dateText = d ? `📅 ออกเมื่อ ${formatShortDate(d)}` : '📅 ไม่ระบุวันที่ออก';
+        const isLatest = latestVersSet.has(v);
+        const isLatestTrain = !isLatest && latestTrainVersSet.has(v);
+        const badgeHtml = isLatest
+          ? '<span class="ver-chip-latest-dot">ล่าสุด</span>'
+          : (isLatestTrain ? '<span class="ver-chip-train-dot">Train ล่าสุด</span>' : '');
+        btn.title = `${v} — ${dateText} (${cveCnt} CVE)`;
+        btn.innerHTML = `
+          <div class="ver-chip-top">
+            <span class="ver-chip-name">${escapeHtml(v)}${badgeHtml}</span>
+            <span class="ver-chip-cnt ${cveCnt === 0 ? 'zero' : ''}">${cveCnt === 0 ? '0' : cveCnt}</span>
+          </div>
+          <div class="ver-chip-date">${escapeHtml(dateText)}</div>
+        `;
+        btn.onclick = () => selectVersion(v);
+        wrap.appendChild(btn);
+      });
+
+      if (verToSelect) {
+        selectVersion(verToSelect);
+      }
+    }
+
+    // Select a Version
+    function selectVersion(ver) {
+      currentVersion = ver;
+      document.getElementById('versionSelect').value = ver;
+      document.getElementById('versionInput').value = ver;
+
+      // Update active ver chip & latest card
+      document.querySelectorAll('.ver-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.ver === ver);
+      });
+      document.querySelectorAll('.latest-fw-card').forEach(c => {
+        c.classList.toggle('active', c.dataset.latestVer === ver);
+      });
+
+      renderAnalysis(ver);
+    }
+
+    function onVersionSelected(val) {
+      if (!val) return;
+      const b = getBranch(val);
+      if (b && b !== currentBranchFilter) {
+        selectBranch(b, val);
+      } else {
+        selectVersion(val);
+      }
+    }
+
+    function onCustomVersionEnter(val) {
+      const clean = cleanVer(val);
+      if (!clean) return;
+      const b = getBranch(clean);
+      if (b && b !== currentBranchFilter) {
+        selectBranch(b, clean);
+      } else {
+        selectVersion(clean);
+      }
+    }
+
+    // Render Analysis for Current Product & Version
+    function renderAnalysis(targetVer) {
+      const banner = document.getElementById('releaseDateBanner');
+      const bannerDateThai = document.getElementById('releaseDateThaiText');
+      const bannerTargetVer = document.getElementById('bannerTargetVer');
+      const releaseAgeBadge = document.getElementById('releaseAgeBadge');
+
+      if (!targetVer) {
+        banner.style.display = 'none';
+        document.getElementById('metricCrit').textContent = '0';
+        document.getElementById('metricHigh').textContent = '0';
+        document.getElementById('metricTotal').textContent = '0';
+        document.getElementById('cveTableBody').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#777;">กรุณาเลือกหรือพิมพ์ระบุ Firmware Version เพื่อเริ่มตรวจสอบ</td></tr>';
+        return;
+      }
+
+      banner.style.display = 'flex';
+      bannerTargetVer.textContent = targetVer;
+
+      // Lookup Release Date
+      const dates = window.CVE_DATA.dates || {};
+      const relDate = dates[targetVer] || '';
+      bannerDateThai.textContent = formatThaiDateDetailed(relDate);
+      releaseAgeBadge.textContent = calculateReleaseAge(relDate);
+
+      // Collect all advisories for this product
+      const advList = getProductAdvisories(currentProduct);
+      
+      // Filter affected advisories
+      const affected = advList.filter(adv => isVersionAffected(adv, targetVer));
+
+      // Separate Critical & High
+      const critList = affected.filter(a => a.sev === 'CRITICAL');
+      const highList = affected.filter(a => a.sev === 'HIGH');
+
+      document.getElementById('metricCrit').textContent = critList.length;
+      document.getElementById('metricHigh').textContent = highList.length;
+      document.getElementById('metricTotal').textContent = affected.length;
+
+      // Render Recommendation Box (Requirement 4)
+      renderRecommendation(targetVer, affected);
+
+      // Render Table
+      renderTable(affected);
+    }
+
+    // Recommendation Engine (Requirement 4)
+    function renderRecommendation(targetVer, affectedList) {
+      const container = document.getElementById('recContent');
+      const curBranch = getBranch(targetVer);
+      const vList = getProductVersions(currentProduct);
+      const advList = getProductAdvisories(currentProduct);
+      const dates = window.CVE_DATA.dates || {};
+
+      // Find safest version in same maintenance train (e.g. 11.1.13-h17 -> 11.1.13-h18)
+      const curBase = parseVerObj(targetVer).base;
+      const sameBranchVers = vList.filter(v => getBranch(v) === curBranch);
+      const sameTrainVers = sameBranchVers.filter(v => parseVerObj(v).base === curBase);
+      let safestSameTrain = null;
+      for (const cand of sameTrainVers) {
+        if (compareVersions(cand, targetVer) > 0) {
+          const candAffected = advList.filter(a => isVersionAffected(a, cand));
+          if (candAffected.length === 0) {
+            safestSameTrain = cand;
+            break;
+          }
+        }
+      }
+
+      // Find safest version in same branch (e.g. 11.1.16-h6)
+      let safestSame = null;
+      for (const cand of sameBranchVers) {
+        if (compareVersions(cand, targetVer) > 0) {
+          const candAffected = advList.filter(a => isVersionAffected(a, cand));
+          if (candAffected.length === 0) {
+            safestSame = cand;
+            break;
+          }
+        }
+      }
+      if (!safestSame && sameBranchVers.length > 0 && compareVersions(sameBranchVers[0], targetVer) > 0) {
+        safestSame = sameBranchVers[0];
+      }
+
+      const primaryTarget = safestSameTrain || safestSame;
+
+      // Find safest version in next branch
+      const allBranches = [];
+      vList.forEach(v => {
+        const b = getBranch(v);
+        if (b && !allBranches.includes(b)) allBranches.push(b);
+      });
+      allBranches.sort((a,b) => compareVersions(a + '.0', b + '.0'));
+      const nextBranches = allBranches.filter(b => compareVersions(b + '.0', curBranch + '.0') > 0);
+      
+      let safestNext = null;
+      let nextBranchTarget = null;
+      if (nextBranches.length > 0) {
+        nextBranchTarget = nextBranches[0];
+        const nextVers = vList.filter(v => getBranch(v) === nextBranchTarget);
+        for (const cand of nextVers) {
+          const candAffected = advList.filter(a => isVersionAffected(a, cand));
+          if (candAffected.length === 0) {
+            safestNext = cand;
+            break;
+          }
+        }
+        if (!safestNext && nextVers.length > 0) safestNext = nextVers[0];
+      }
+
+      // Also find safest in latest branch
+      let safestLatest = null;
+      if (nextBranches.length > 1) {
+        const latestBranch = nextBranches[nextBranches.length - 1];
+        const latestVers = vList.filter(v => getBranch(v) === latestBranch);
+        for (const cand of latestVers) {
+          if (advList.filter(a => isVersionAffected(a, cand)).length === 0) {
+            safestLatest = cand;
+            break;
+          }
+        }
+        if (!safestLatest && latestVers.length > 0) safestLatest = latestVers[0];
+      }
+
+      // Update top navbar & recommendation header links to dedicated upgrade.html page
+      const defaultTarget = primaryTarget || safestNext || safestLatest || targetVer;
+      const defaultUpgUrl = `upgrade.html?product=${encodeURIComponent(currentProduct)}&src=${encodeURIComponent(targetVer)}&dst=${encodeURIComponent(defaultTarget)}`;
+      const navLink = document.getElementById('navLinkUpgradePage');
+      const recBtn = document.getElementById('btnRecToUpgradePage');
+      if (navLink) navLink.href = defaultUpgUrl;
+      if (recBtn) recBtn.href = defaultUpgUrl;
+
+      if (affectedList.length === 0) {
+        const nextUrl = safestNext ? `upgrade.html?product=${encodeURIComponent(currentProduct)}&src=${encodeURIComponent(targetVer)}&dst=${encodeURIComponent(safestNext)}` : defaultUpgUrl;
+        container.innerHTML = `
+          <div class="rec-safe-box" style="justify-content:space-between;flex-wrap:wrap;">
+            <div style="display:flex;align-items:flex-start;gap:14px;">
+              <span class="rec-safe-icon">✔</span>
+              <div>
+                <strong style="font-size:15.5px;color:#065F46;display:block;margin-bottom:4px;">ปลอดภัย: ไม่พบช่องโหว่ระดับ High / Critical</strong>
+                <div style="font-size:13.5px;line-height:1.6;color:#047857;">
+                  ไม่พบประวัติช่องโหว่ระดับ High หรือ Critical ที่ส่งผลกระทบต่อเวอร์ชัน <strong>${escapeHtml(targetVer)}</strong> ในฐานข้อมูลปัจจุบัน
+                </div>
+              </div>
+            </div>
+            ${safestNext ? `<a href="${nextUrl}" class="btn" style="background:#059669;color:#FFFFFF;border:1px solid #047857;font-size:12.5px;">📋 เปิดหน้า Upgrade Step ข้ามไป ${escapeHtml(safestNext)} ➔</a>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      const primaryDate = dates[primaryTarget] ? `📅 ออกเมื่อ: ${formatShortDate(dates[primaryTarget])}` : '';
+      const branchLatestNote = (safestSameTrain && safestSame && safestSame !== safestSameTrain)
+        ? `<br><span style="font-size:12.5px;color:#0369A1;">หรือรุ่นล่าสุดใน Branch ${escapeHtml(curBranch)}.x: <strong style="font-family:Consolas,monospace;cursor:pointer;text-decoration:underline;" onclick="onVersionSelected('${escapeHtml(safestSame)}')">${escapeHtml(safestSame)}</strong>${dates[safestSame] ? ` (ออกเมื่อ ${escapeHtml(formatShortDate(dates[safestSame]))})` : ''}</span>`
+        : '';
+      const nextDate = dates[safestNext] ? `📅 ออกเมื่อ: ${formatShortDate(dates[safestNext])}` : '';
+      const sameUpgUrl = primaryTarget ? `upgrade.html?product=${encodeURIComponent(currentProduct)}&src=${encodeURIComponent(targetVer)}&dst=${encodeURIComponent(primaryTarget)}` : defaultUpgUrl;
+      const nextUpgUrl = safestNext ? `upgrade.html?product=${encodeURIComponent(currentProduct)}&src=${encodeURIComponent(targetVer)}&dst=${encodeURIComponent(safestNext)}` : defaultUpgUrl;
+
+      container.innerHTML = `
+        <div class="rec-paths-grid">
+          <!-- Primary Recommendation: Same Train / Same Branch -->
+          <div class="rec-path-box primary">
+            <span class="rec-path-badge">${safestSameTrain ? `แนวทางที่ 1 (Hotfix ล่าสุดใน Train ${escapeHtml(curBase)} เดิม)` : `แนวทางที่ 1 (แนะนำทันที - Branch เดิม ${escapeHtml(curBranch)}.x)`}</span>
+            <div class="rec-ver-title">${escapeHtml(primaryTarget || 'ไม่มีเวอร์ชันใหม่กว่าใน Branch นี้')}</div>
+            ${primaryDate ? `<div class="rec-ver-date">${escapeHtml(primaryDate)}</div>` : ''}
+            <div class="rec-ver-desc">
+              ${safestSameTrain
+                ? `อัปเกรด Hotfix ภายใน Maintenance Train <strong>${escapeHtml(curBase)}</strong> เดิม เพื่อแก้ช่องโหว่ทั้ง <strong>${affectedList.length} รายการ</strong> โดยกระทบระบบน้อยที่สุด`
+                : `อัปเกรดภายใน Branch <strong>${escapeHtml(curBranch)}</strong> เดิม เพื่อแก้ช่องโหว่ทั้ง <strong>${affectedList.length} รายการ</strong><br>โดยส่งผลกระทบต่อระบบเดิมน้อยที่สุด`}
+              ${branchLatestNote}
+            </div>
+            ${primaryTarget ? `
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+                <a href="${sameUpgUrl}" class="btn btn-orange" style="padding:6px 13px;font-size:12px;">🚀 ไปหน้าขั้นตอน Upgrade (${escapeHtml(targetVer)} ➔ ${escapeHtml(primaryTarget)})</a>
+                <button class="btn" style="background:#FFFFFF;color:#C2410C;border:1px solid #FDBA74;padding:6px 13px;font-size:12px;" onclick="onVersionSelected('${escapeHtml(primaryTarget)}')">ตรวจสอบ CVE เวอร์ชันนี้</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Secondary Recommendation: Next Major Branch -->
+          <div class="rec-path-box secondary">
+            <span class="rec-path-badge">แนวทางที่ 2 (อัปเกรดข้าม Branch)</span>
+            <div class="rec-ver-title">${escapeHtml(safestNext || 'ไม่มี Branch ถัดไป')}</div>
+            ${nextDate ? `<div class="rec-ver-date">${escapeHtml(nextDate)}</div>` : ''}
+            <div class="rec-ver-desc">
+              ${safestNext ? `อัปเกรดข้ามไปใช้ Branch <strong>${escapeHtml(nextBranchTarget)}</strong><br>ซึ่งเป็นเวอร์ชันใหม่ที่มีการปรับปรุงฟีเจอร์และการดูแลความปลอดภัยระยะยาว` : 'เวอร์ชันปัจจุบันเป็น Branch ล่าสุดแล้ว'}
+            </div>
+            ${safestNext ? `
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+                <a href="${nextUpgUrl}" class="btn" style="background:#0284C7;color:#FFFFFF;border:1px solid #0369A1;padding:6px 13px;font-size:12px;">🚀 ไปหน้าขั้นตอน Upgrade (${escapeHtml(targetVer)} ➔ ${escapeHtml(safestNext)})</a>
+                <button class="btn" style="background:#FFFFFF;color:#0369A1;border:1px solid #7DD3FC;padding:6px 13px;font-size:12px;" onclick="onVersionSelected('${escapeHtml(safestNext)}')">ตรวจสอบ CVE เวอร์ชันนี้</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Table
+    function renderTable(list) {
+      let filtered = list;
+      if (currentTableSevFilter !== 'ALL') {
+        filtered = list.filter(a => a.sev === currentTableSevFilter);
+      }
+
+      document.getElementById('tableSubCount').textContent = `(${filtered.length} รายการ)`;
+
+      const tbody = document.getElementById('cveTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align:center;padding:36px;color:#059669;font-weight:800;font-size:14.5px;">
+              ✔ ไม่พบรายการ CVE ระดับ High หรือ Critical ที่ส่งผลกระทบต่อเวอร์ชัน ${escapeHtml(currentVersion)}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const dates = window.CVE_DATA.dates || {};
+
+      tbody.innerHTML = filtered.map(adv => {
+        const branchFix = getFixedVersionForBranch(adv, currentVersion);
+        const fixDate = branchFix && dates[branchFix] ? formatShortDate(dates[branchFix]) : '';
+        const fixesArr = norm(adv.fixes);
+        let fixDisplay = '';
+        if (branchFix) {
+          fixDisplay = `
+            <div class="fix-stack">
+              <span class="fix-tag">
+                Upgrade &gt;= ${escapeHtml(branchFix)}
+                ${fixDate ? `<span class="fix-tag-date">📅 ออกเมื่อ ${escapeHtml(fixDate)}</span>` : ''}
+              </span>
+            </div>
+          `;
+        } else if (fixesArr.length > 0) {
+          fixDisplay = `<div class="fix-stack">` + fixesArr.slice(0, 3).map(f => {
+            const fd = dates[f] ? formatShortDate(dates[f]) : '';
+            return `<span class="fix-tag">${escapeHtml(f)}${fd ? `<span class="fix-tag-date">📅 ${escapeHtml(fd)}</span>` : ''}</span>`;
+          }).join('') + `</div>`;
+        } else {
+          fixDisplay = '<span style="color:var(--text-muted);font-size:12.5px;">ดูในคำแนะนำ</span>';
+        }
+
+        const titleText = adv.title || adv.id;
+        const descHtml = formatReadableText(adv.desc, 220);
+
+        return `
+          <tr>
+            <td>
+              <a href="${adv.url}" target="_blank" class="cve-link" title="เปิดหน้า PSIRT ของ Palo Alto Networks">
+                ${escapeHtml(adv.id)} ↗
+              </a>
+            </td>
+            <td>
+              <span class="sev-badge ${adv.sev}">${adv.sev}</span>
+            </td>
+            <td>
+              <span class="cvss-pill">${adv.score || '-'}</span>
+            </td>
+            <td style="color:var(--text-secondary);font-size:12.5px;white-space:nowrap;">
+              ${escapeHtml(adv.pub || '-')}
+            </td>
+            <td>
+              <strong class="cve-title-text">${escapeHtml(titleText)}</strong>
+              <span class="cve-desc-text">${descHtml}</span>
+            </td>
+            <td>
+              ${fixDisplay}
+            </td>
+            <td style="text-align:center;">
+              <button class="btn" style="background:#F8FAFC;color:#0F172A;border:1px solid #CBD5E1;padding:5px 10px;font-size:12px;" onclick="openDetailModal('${escapeHtml(adv.id)}')">
+                ดูเต็ม
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterTableSev(sev) {
+      currentTableSevFilter = sev;
+      document.querySelectorAll('.tbl-filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.includes(sev === 'ALL' ? 'ทั้งหมด' : sev));
+      });
+      const advList = getProductAdvisories(currentProduct);
+      const affected = advList.filter(adv => isVersionAffected(adv, currentVersion));
+      renderTable(affected);
+    }
+
+    // Modal Details
+    function openDetailModal(advId) {
+      const advList = getProductAdvisories(currentProduct);
+      const adv = advList.find(a => a.id === advId);
+      if (!adv) return;
+
+      document.getElementById('modalAdvId').textContent = `${adv.id} — ${adv.title}`;
+      const affList = norm(adv.affList);
+      
+      const body = document.getElementById('modalBody');
+      body.innerHTML = `
+        <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center;padding-bottom:14px;border-bottom:1px solid #E2E8F0;">
+          <span class="sev-badge ${adv.sev}">${adv.sev}</span>
+          <span class="cvss-pill">CVSS: ${adv.score || 'N/A'}</span>
+          <span style="color:var(--text-muted);font-size:12.5px;">วันที่ประกาศ: <strong>${escapeHtml(adv.pub || '-')}</strong> • ปรับปรุง: <strong>${escapeHtml(adv.rev || '-')}</strong></span>
+          <a href="${adv.url}" target="_blank" class="cve-link" style="margin-left:auto;">เปิดลิงก์ Vendor ↗</a>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">คำอธิบายช่องโหว่ (Vulnerability Description):</div>
+          <p style="line-height:1.75;color:var(--text-secondary);">${formatReadableText(adv.desc)}</p>
+        </div>
+
+        ${adv.workaround ? `
+          <div class="modal-section">
+            <div class="modal-section-title">มาตรการบรรเทาผลกระทบ (Workaround):</div>
+            <div class="modal-pre">${escapeHtml(adv.workaround)}</div>
+          </div>
+        ` : ''}
+
+        <div class="modal-section">
+          <div class="modal-section-title">แนวทางแก้ไขและเวอร์ชันที่ Fix (Solution):</div>
+          <div class="modal-pre">${escapeHtml(adv.solution || 'อัปเกรดเป็นเวอร์ชันที่ไม่มีผลกระทบ')}</div>
+        </div>
+
+        ${affList.length > 0 ? `
+          <div class="modal-section">
+            <div class="modal-section-title">เวอร์ชันที่ได้รับผลกระทบทั้งหมด (${affList.length} เวอร์ชัน):</div>
+            <div class="aff-pill-list">
+              ${affList.map(v => `<span class="aff-pill">${escapeHtml(v)}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    // Global Search
+    function handleGlobalSearch(query) {
+      const q = query.trim().toLowerCase();
+      const panel = document.getElementById('searchResultsPanel');
+
+      if (q.length < 3) {
+        panel.classList.remove('open');
+        panel.innerHTML = '';
+        return;
+      }
+
+      const products = [
+        { key: 'panos', name: 'PAN-OS' },
+        { key: 'panorama', name: 'Panorama' },
+        { key: 'globalprotect', name: 'GlobalProtect' }
+      ];
+
+      const results = [];
+      const seenIds = new Set();
+
+      products.forEach(p => {
+        const list = getProductAdvisories(p.key);
+        list.forEach(adv => {
+          if (seenIds.has(adv.id + '|' + p.key)) return;
+
+          const matchId = String(adv.id || '').toLowerCase().includes(q);
+          const matchTitle = String(adv.title || '').toLowerCase().includes(q);
+          const matchDesc = String(adv.desc || '').toLowerCase().includes(q);
+          const matchVer = norm(adv.affList).some(v => String(v).toLowerCase().includes(q));
+          const matchFix = norm(adv.fixes).some(f => String(f).toLowerCase().includes(q));
+
+          if (matchId || matchTitle || matchDesc || matchVer || matchFix) {
+            seenIds.add(adv.id + '|' + p.key);
+            results.push({ adv, productKey: p.key, productName: p.name });
+          }
+        });
+      });
+
+      if (results.length === 0) {
+        panel.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);">ไม่พบผลลัพธ์ที่ตรงกับ "${escapeHtml(query)}"</div>`;
+      } else {
+        panel.innerHTML = results.slice(0, 25).map(item => {
+          const fixes = norm(item.adv.fixes);
+          const fixBadge = fixes.length > 0 ? `<span style="color:#047857;font-weight:700;font-size:11.5px;">Fix: ${escapeHtml(fixes.slice(0, 3).join(', '))}</span>` : '';
+          return `
+            <div class="search-item" onclick="selectSearchResult('${item.productKey}', '${escapeHtml(item.adv.id)}')">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;">
+                  <span class="sev-badge ${item.adv.sev}" style="font-size:10px;padding:2px 6px;">${item.adv.sev}</span>
+                  <span style="font-size:11px;font-weight:700;background:#E0F2FE;color:#0369A1;padding:2px 7px;border-radius:4px;">${item.productName}</span>
+                  <strong style="color:#D94118;font-family:Consolas,monospace;">${escapeHtml(item.adv.id)}</strong>
+                  <span style="font-size:11.5px;color:var(--text-muted);">CVSS ${item.adv.score || '-'}</span>
+                  ${fixBadge}
+                </div>
+                <div style="font-size:13.5px;color:var(--text-main);font-weight:700;line-height:1.45;">${escapeHtml(item.adv.title)}</div>
+              </div>
+              <button class="btn btn-orange" style="padding:5px 12px;font-size:11.5px;white-space:nowrap;">
+                ดูในแท็บ ➔
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      panel.classList.add('open');
+    }
+
+    function selectSearchResult(prodKey, advId) {
+      document.getElementById('searchResultsPanel').classList.remove('open');
+      document.getElementById('globalSearchInput').value = '';
+
+      switchProduct(prodKey);
+      setTimeout(() => {
+        openDetailModal(advId);
+      }, 100);
+    }
+
+    // ========================================================
+    // Live Server API & Update Handlers
+    // ========================================================
+    function setUpdatingUI(running) {
+      isUpdating = running;
+      const btnUpdate = document.getElementById('btnUpdate');
+      const btnStop = document.getElementById('btnStop');
+      const syncBox = document.getElementById('syncLogBox');
+
+      if (running) {
+        btnUpdate.disabled = true;
+        btnUpdate.style.opacity = '0.6';
+        btnStop.disabled = false;
+        btnStop.classList.add('active');
+        syncBox.classList.add('visible');
+      } else {
+        btnUpdate.disabled = false;
+        btnUpdate.style.opacity = '1';
+        btnStop.disabled = true;
+        btnStop.classList.remove('active');
+        syncBox.classList.remove('visible');
+      }
+    }
+
+    async function checkServerStatus() {
+      if (location.protocol === 'file:') {
+        return;
+      }
+
+      try {
+        const res = await fetch('api/status', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        if (data.running) {
+          setUpdatingUI(true);
+          if (data.log) {
+            const lines = data.log.trim().split('\n');
+            document.getElementById('syncLogMsg').textContent = lines[lines.length - 1] || 'กำลังอัปเดตข้อมูล...';
+          }
+          startPollingStatus();
+        } else {
+          if (isUpdating) {
+            setUpdatingUI(false);
+            stopPollingStatus();
+            reloadDatabase();
+          }
+        }
+      } catch (err) {}
+    }
+
+    function startPollingStatus() {
+      if (updatePollTimer) return;
+      updatePollTimer = setInterval(checkServerStatus, 1500);
+    }
+
+    function stopPollingStatus() {
+      if (updatePollTimer) {
+        clearInterval(updatePollTimer);
+        updatePollTimer = null;
+      }
+    }
+
+    async function startUpdate() {
+      if (location.protocol === 'file:') {
+        alert('คุณกำลังเปิดไฟล์ผ่าน file:/// โปรดรันโปรแกรมผ่าน "start.bat" เพื่อเปิดใช้งานระบบ Local Server และปุ่ม Update ข้อมูล');
+        return;
+      }
+
+      try {
+        setUpdatingUI(true);
+        document.getElementById('syncLogMsg').textContent = 'กำลังเริ่มต้นกระบวนการ Sync ข้อมูล...';
+        
+        const res = await fetch('api/update', { method: 'POST' });
+        const data = await res.json();
+        
+        if (data.started) {
+          startPollingStatus();
+        } else {
+          alert(data.message || 'กระบวนการอัปเดตกำลังทำงานอยู่แล้ว');
+        }
+      } catch (err) {
+        setUpdatingUI(false);
+        alert('ไม่สามารถเชื่อมต่อ Local Server ได้: ' + err.message);
+      }
+    }
+
+    async function stopUpdate() {
+      try {
+        document.getElementById('syncLogMsg').textContent = 'กำลังส่งสัญญาณหยุดกระบวนการ...';
+        await fetch('api/stop', { method: 'POST' });
+        setUpdatingUI(false);
+        stopPollingStatus();
+      } catch (err) {
+        alert('ไม่สามารถส่งคำสั่งหยุดได้: ' + err.message);
+      }
+    }
+
+    function reloadDatabase() {
+      const script = document.createElement('script');
+      script.src = 'data.js?_t=' + Date.now();
+      script.onload = () => {
+        initApp();
+      };
+      document.body.appendChild(script);
+    }
+
+    // Auto initialize on DOM ready
+    window.addEventListener('DOMContentLoaded', () => {
+      initApp();
+    });
+  </script>
+</body>
+</html>

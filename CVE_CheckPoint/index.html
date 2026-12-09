@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Check Point CVE Checker — High &amp; Critical (Gaia OS &amp; Jumbo Hotfix)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  /* Check Point Signature BrandBerry & Infinity Dark Palette */
+  --bg:#0d0b14;
+  --card:#151221;
+  --card2:#1e192f;
+  --bd:#31284a;
+  --tx:#f8fafc;
+  --mu:#a8a0c0;
+  --ac:#ee0c5d;
+  --acd:#c2084b;
+  --ac-glow:rgba(238,12,93,.38);
+  --cr:#ee0c5d;
+  --hi:#f97316;
+  --ok:#10b981;
+  --info:#a855f7;
+  --cyan:#38bdf8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font:15px/1.55 "Inter","Segoe UI",Roboto,Helvetica,Arial,Tahoma,sans-serif;
+  background:radial-gradient(circle at 85% 0%, rgba(238,12,93,.12) 0%, rgba(168,85,247,.06) 35%, var(--bg) 70%), var(--bg);
+  color:var(--tx);
+  min-height:100vh;
+}
+header{
+  padding:18px 4%;
+  background:linear-gradient(90deg, rgba(13,11,20,.96) 0%, rgba(28,17,42,.95) 60%, rgba(45,14,36,.94) 100%);
+  border-bottom:2px solid var(--ac);
+  box-shadow:0 4px 26px rgba(238,12,93,.2);
+  display:flex;
+  gap:16px;
+  align-items:center;
+  flex-wrap:wrap;
+  position:sticky;
+  top:0;
+  z-index:20;
+  backdrop-filter:blur(8px);
+}
+.brand-wrap{display:flex;align-items:center;gap:14px}
+.cp-logo{
+  width:42px;height:42px;border-radius:10px;
+  background:linear-gradient(135deg, #ee0c5d 0%, #9333ea 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 18px var(--ac-glow);
+  font-size:22px;font-weight:900;color:#fff;flex-shrink:0;
+}
+header h1{
+  margin:0;
+  font-size:25px;
+  font-weight:900;
+  color:#fff;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+header h1 span.berry{
+  color:var(--ac);
+  text-shadow:0 0 16px var(--ac-glow);
+}
+header h1 small{
+  display:block;
+  font-size:12.5px;
+  font-weight:400;
+  color:var(--mu);
+  letter-spacing:0;
+  text-transform:none;
+  margin-top:2px;
+}
+header small{color:var(--mu)}
+.hl{flex:1;min-width:300px}
+main{max-width:1280px;margin:0 auto;padding:28px 4%}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.tab{
+  padding:10px 20px;
+  border:1px solid var(--bd);
+  background:var(--card2);
+  color:var(--mu);
+  border-radius:6px;
+  cursor:pointer;
+  font-size:14.5px;
+  font-weight:600;
+  transition:all .18s ease;
+}
+.tab:hover:not(:disabled){
+  background:#292240;
+  color:#fff;
+  border-color:#53447a;
+}
+.tab.on{
+  background:linear-gradient(135deg, #ee0c5d 0%, #b80748 100%);
+  color:#fff;
+  border-color:#ff337d;
+  box-shadow:0 4px 16px var(--ac-glow);
+}
+.btn-upd{
+  background:linear-gradient(135deg, #ee0c5d 0%, #c2084b 100%);
+  color:#fff;
+  border:1px solid #ff3880;
+  padding:9px 18px;
+  border-radius:6px;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .2s;
+  box-shadow:0 3px 14px var(--ac-glow);
+}
+.btn-upd:hover:not(:disabled){
+  background:linear-gradient(135deg, #ff1f6d 0%, #ee0c5d 100%);
+  transform:translateY(-1px);
+  box-shadow:0 5px 20px rgba(238,12,93,.55);
+}
+.btn-upd:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-stop{
+  background:#221c33;
+  color:#ff6b8b;
+  border:1px solid #ee0c5d;
+  padding:9px 18px;
+  border-radius:6px;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .2s;
+  margin-left:8px;
+}
+.btn-stop:hover:not(:disabled){background:#ee0c5d;color:#fff;border-color:#ee0c5d}
+.btn-stop:disabled{opacity:.35;cursor:not-allowed;color:#7a7291;border-color:#3a3154}
+.card{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:8px;
+  padding:20px;
+  margin-bottom:22px;
+  box-shadow:0 8px 24px rgba(0,0,0,.55);
+}
+.card h3{margin-top:0;font-size:20px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:220px}
+label{display:block;color:var(--mu);font-size:12px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+select,input{
+  width:100%;
+  padding:11px 13px;
+  background:#211b34;
+  color:#fff;
+  border:1px solid #382e57;
+  border-radius:6px;
+  font-size:15px;
+  transition:border-color .2s,box-shadow .2s;
+}
+select:focus,input:focus{
+  outline:none;
+  border-color:var(--ac);
+  box-shadow:0 0 12px var(--ac-glow);
+}
+.badge{display:inline-block;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:800;color:#fff;letter-spacing:.5px}
+.CRITICAL{background:var(--cr);box-shadow:0 0 10px rgba(238,12,93,.4)}
+.HIGH{background:var(--hi)}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0}
+.stat{
+  padding:14px 26px;
+  border-radius:6px;
+  background:var(--card2);
+  border:1px solid var(--bd);
+  text-align:center;
+  color:var(--mu);
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  flex:1;
+  min-width:140px;
+}
+.stat b{display:block;font-size:34px;font-weight:900;margin-bottom:2px}
+.rec{border-left:4px solid var(--ok);background:#122422;border-color:#059669}
+.rec.bad{border-left:4px solid var(--ac);background:#261324;border-color:#831843}
+.rec-title{font-size:16px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.rec-body{line-height:1.75}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{color:var(--mu);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:rgba(30,25,47,.5)}
+tbody tr:hover,tr:hover td{background:#1d172e}
+a{color:#fff;text-decoration:none;font-weight:600}
+a:hover{color:var(--ac);text-decoration:underline}
+.mu{color:var(--mu)}
+.desc{max-width:580px;white-space:pre-line;font-size:13px;line-height:1.55}
+.vgrid{display:flex;flex-wrap:wrap;gap:8px}
+.vchip{
+  padding:7px 13px;
+  border-radius:6px;
+  cursor:pointer;
+  background:var(--card2);
+  color:#fff;
+  font-size:13px;
+  transition:transform .15s,background .15s,border-color .15s;
+  display:inline-flex;
+  align-items:center;
+  border:1px solid #32294d;
+}
+.vchip:hover{transform:scale(1.06);background:#2c2344;border-color:var(--ac);z-index:2;position:relative}
+.vchip.on{
+  background:linear-gradient(135deg, #ee0c5d 0%, #b80748 100%);
+  border-color:#ff4788;
+  box-shadow:0 0 14px var(--ac-glow);
+}
+.vchip i{font-style:normal;color:var(--hi);margin-left:7px;font-weight:800}
+.vchip i.z{color:var(--ok)}
+.vchip.on i{color:#fff}
+#updmsg{white-space:pre-line;font-size:12px;color:var(--mu);margin-top:6px;max-width:540px;line-height:1.4}
+code{background:#292140;padding:2px 6px;border-radius:4px;font-size:13px;color:#f472b6}
+
+/* Date Highlight Banner */
+.release-banner{
+  background:linear-gradient(90deg, #231938 0%, #161224 100%);
+  border:1px solid #392a59;
+  border-left:4px solid var(--info);
+  border-radius:6px;
+  padding:12px 16px;
+  margin:12px 0 16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.release-icon{font-size:22px}
+.release-info{flex:1}
+.release-label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.release-date{font-size:16px;font-weight:700;color:#fff}
+.release-date b{color:#f472b6}
+.release-iso{font-size:12px;color:var(--mu);margin-left:6px}
+
+/* Search results style */
+.search-item{padding:14px;border-radius:6px;background:var(--card2);border:1px solid var(--bd);margin-bottom:10px}
+.search-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.search-aff{margin:8px 0 4px;font-size:13px;background:rgba(0,0,0,.32);padding:8px 12px;border-radius:5px;border-left:3px solid var(--ac)}
+.btn-pick{display:inline-block;padding:2px 9px;background:rgba(238,12,93,.22);border:1px solid rgba(238,12,93,.45);color:#fff;border-radius:4px;font-size:12px;margin-left:8px}
+.btn-pick:hover{background:var(--ac);color:#fff;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="hl brand-wrap">
+    <div class="cp-logo">🛡️</div>
+    <div>
+      <h1>CHECK <span class="berry">POINT</span> CVE <small>Checker — High &amp; Critical (Gaia OS / Jumbo Hotfix / Spark / Harmony) อ้างอิง Check Point PSIRT (SecureKnowledge)</small></h1>
+      <small id="gen"></small>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <button id="upd" class="btn-upd">🔄 Update ข้อมูลจาก Check Point</button>
+    <button id="stop" class="btn-stop" disabled>⏹ หยุด Update</button>
+    <div id="updmsg"></div>
+  </div>
+</header>
+<main>
+<div class="tabs" id="tabs"></div>
+
+<div class="card">
+  <div class="row">
+    <div>
+      <label>Firmware / Jumbo Hotfix Take (เลือกจากรายการที่มีข้อมูล)</label>
+      <select id="fw"></select>
+    </div>
+    <div>
+      <label>หรือพิมพ์ Version / Take เอง (เช่น R81.20 Take 158 หรือ R82.10 Take 44)</label>
+      <input id="fwText" placeholder="เช่น R81.20 Take 158, R82 Take 126, E88.10" autocomplete="off">
+    </div>
+  </div>
+  <p class="mu" style="margin:10px 0 0">
+    💡 เลือก Version / Jumbo Hotfix Take ด้านบน หรือคลิกเลือกจาก <b>"Firmware &amp; Jumbo Hotfix ทั้งหมด"</b> ด้านล่าง เพื่อดูจำนวน CVE และวันที่ออกของเวอร์ชันนั้น
+  </p>
+</div>
+
+<div class="card">
+  <label>🔍 ค้นหา CVE (ค้นหาด้วย CVE-ID, รหัส skXXXXXX, คำค้นเช่น dynamiccli, gaia, vpn, smartconsole หรือพิมพ์ Version ที่ต้องการ)</label>
+  <input id="cveQ" placeholder="ตัวอย่าง: CVE-2026-123039 หรือ sk1000362 หรือ CVE-2024-24919 หรือ vpn" autocomplete="off">
+  <div id="searchRes" style="margin-top:12px"></div>
+</div>
+
+<div id="result"></div>
+
+<div class="card">
+  <h3 style="margin-top:0">Firmware &amp; Jumbo Hotfix ทั้งหมด <span class="mu" style="font-weight:400;font-size:14px">(ตัวเลขส้ม = จำนวน High/Critical CVE, สีเขียว = ไม่มี CVE ตกค้างในข้อมูล)</span></h3>
+  <div id="branches"></div>
+</div>
+
+<p class="mu" style="font-size:12px;margin-top:24px;border-top:1px solid var(--bd);padding-top:14px">
+  แหล่งข้อมูล: <b>Check Point PSIRT (SecureKnowledge Advisories skXXXXXX) &amp; Official Check Point CNA (cve@checkpoint.com)</b> — แสดงเฉพาะช่องโหว่ระดับ High และ Critical<br>
+  กดปุ่ม Update ด้านบนเพื่อดึงประกาศช่องโหว่ใหม่ล่าสุดของ Check Point (มีระบบป้องกันการถูกบล็อก และสามารถกดปุ่ม "⏹ หยุด Update" ได้ตลอดเวลา)
+</p>
+</main>
+
+<script src="data.js"></script>
+<script>
+const PRODUCTS = {
+  gateway:    { name: 'Quantum Security Gateway (Gaia OS)' },
+  management: { name: 'Quantum Security Management / SmartConsole' },
+  spark:      { name: 'Quantum Spark (Gaia Embedded)' },
+  harmony:    { name: 'Harmony Endpoint & Identity Agent' }
+};
+
+let D = window.CVE_DATA || {};
+let prod = 'gateway', cur = '';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_ML = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+// Get ISO Date (YYYY-MM-DD) for a version
+function relIso(v, targetProd) {
+  const p = targetProd || prod;
+  return ((D.dates || {})[p] || {})[v] || '';
+}
+
+// Format detailed Thai date: วันที่ X เดือน YYYY ปี ค.ศ. ZZZZ (พ.ศ. BBBB)
+function relFullThai(v, targetProd) {
+  const d = relIso(v, targetProd);
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const [y, m, dd] = d.split('-').map(Number);
+  const by = y + 543;
+  return `วันที่ ${dd} เดือน ${TH_ML[m - 1]} ปี ค.ศ. ${y} (พ.ศ. ${by})`;
+}
+
+// Format short Thai date: 13 พ.ย. 2026
+function relShortThai(v, targetProd) {
+  const d = relIso(v, targetProd);
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const [y, m, dd] = d.split('-').map(Number);
+  return `${dd} ${TH_M[m - 1]} ${y}`;
+}
+
+// Parse Check Point Version String into comparable numeric array:
+// Examples:
+//   "R81.20 GA"       -> [81, 20, 0, 0]
+//   "R81.20 Take 158" -> [81, 20, 0, 158]
+//   "R82 GA"          -> [82, 0, 0, 0]
+//   "R82 Take 126"    -> [82, 0, 0, 126]
+//   "R81.10.17"       -> [81, 10, 17, 0]
+//   "E88.10"          -> [88, 10, 0, 0]
+function parseVer(v) {
+  const s = String(v || '').trim();
+  const mGaia = s.match(/^[RE]?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\s+(?:GA|Take\s*(\d+)))?$/i);
+  if (mGaia) {
+    return [
+      parseInt(mGaia[1] || 0, 10),
+      parseInt(mGaia[2] || 0, 10),
+      parseInt(mGaia[3] || 0, 10),
+      parseInt(mGaia[4] || 0, 10)
+    ];
+  }
+  return s.replace(/^[RE]/i, '').split(/[.\-\s]+/).map(x => parseInt(x, 10) || 0);
+}
+
+function cmp(a, b){
+  a = parseVer(a); b = parseVer(b);
+  for(let i = 0; i < Math.max(a.length, b.length); i++){
+    const d = (a[i] || 0) - (b[i] || 0);
+    if(d) return d;
+  }
+  return 0;
+}
+
+// Extract branch name for Check Point versions:
+//   "R81.20 Take 158" -> "R81.20"
+//   "R82 GA"          -> "R82"
+//   "R81.10.17"       -> "R81.10"
+//   "E88.10"          -> "E88"
+function branch(v) {
+  const s = String(v || '').trim();
+  if (/^E\d+/i.test(s)) {
+    const m = s.match(/^(E\d+)/i);
+    return m ? m[1].toUpperCase() : s;
+  }
+  const m = s.match(/^(R\d+(?:\.\d+)?)/i);
+  return m ? m[1].toUpperCase() : s;
+}
+
+function hit(m, v){
+  if(m.all) return true;
+  if(m.v !== undefined) return cmp(m.v, v) === 0;
+  // Compare only within same major/minor branch if si/ei specify a branch
+  if(m.si && branch(m.si) !== branch(v)) return false;
+  if(m.ei && branch(m.ei) !== branch(v)) return false;
+  if(m.si && cmp(v, m.si) < 0) return false;
+  if(m.se && cmp(v, m.se) <= 0) return false;
+  if(m.ei && cmp(v, m.ei) > 0) return false;
+  if(m.ee && cmp(v, m.ee) >= 0) return false;
+  return true;
+}
+
+const norm = x => Array.isArray(x) ? x : (x ? [x] : []);
+const list = (p) => (D[p || prod] || []);
+
+// Returns list of CVEs affecting version v
+const affecting = (v, p) => list(p).filter(c => norm(c.m).some(m => hit(m, v)))
+  .sort((a, b) => (b.sev === 'CRITICAL') - (a.sev === 'CRITICAL') || b.score - a.score);
+
+// All valid versions for product
+function versions(targetProd){
+  const p = targetProd || prod;
+  const docs = ((D.versions || {})[p] || []);
+  if(docs.length) return docs.slice().sort(cmp);
+  return [];
+}
+
+// Safe clean versions that have 0 High/Critical CVEs
+function cleanVersions(targetProd){
+  const vers = versions(targetProd);
+  return vers.filter(v => affecting(v, targetProd).length === 0);
+}
+
+// Text explaining the fix in this branch
+const fixFor = (c, v, p) => {
+  const f = norm(c.fix).find(x => x.b.toUpperCase() === branch(v).toUpperCase());
+  if(!f) return 'ไม่มี Hotfix ใน Branch นี้ — แนะนำ Upgrade ไปยัง Release ที่ใหม่กว่า';
+  if(f.v) {
+    const dStr = relShortThai(f.v, p);
+    return `Install/Upgrade to <b>${esc(f.v)}</b> or higher` + (dStr ? ` <span class="mu">(ออกเมื่อ ${esc(dStr)})</span>` : '');
+  }
+  return esc(f.t || '');
+};
+
+// Recommendation engine
+function recommend(v, aff){
+  if(!aff.length) {
+    return {
+      ok: true,
+      html: '✅ <b>Version / Jumbo Hotfix Take นี้ปลอดภัย:</b> ไม่พบ CVE ระดับ High หรือ Critical ที่ตกค้างในฐานข้อมูล Check Point PSIRT — ไม่จำเป็นต้องลง Hotfix เพิ่มเติมสำหรับช่องโหว่เหล่านี้'
+    };
+  }
+  const clean = cleanVersions(prod).filter(x => cmp(x, v) > 0);
+  const sameBranch = clean.filter(x => branch(x) === branch(v));
+  const bestSame = sameBranch[0];
+  const nextBranch = clean.find(x => branch(x) !== branch(v));
+
+  let h = '';
+  if(bestSame) {
+    const fullDate = relFullThai(bestSame);
+    h += `⬆️ <b>แนะนำอันดับ 1 (ในสาย ${esc(branch(v))} เดิม):</b> อัปเดตเป็น <b>${esc(bestSame)}</b> (แก้ครบทั้ง ${aff.length} CVE)` +
+         (fullDate ? `<br><span class="mu" style="font-size:13px;padding-left:22px">📅 ปล่อยให้ใช้งาน: <b>${esc(fullDate)}</b></span>` : '') + `<br>`;
+  }
+  if(nextBranch && nextBranch !== bestSame) {
+    const fullDate = relFullThai(nextBranch);
+    h += `⬆️ <b>${bestSame ? 'ทางเลือกรุ่น Major ใหม่กว่า' : 'แนะนำ Upgrade ข้ามสาย Release'}:</b> อัปเกรดไปที่ <b>${esc(nextBranch)}</b> (สาย ${esc(branch(nextBranch))})` +
+         (fullDate ? `<br><span class="mu" style="font-size:13px;padding-left:22px">📅 ปล่อยให้ใช้งาน: <b>${esc(fullDate)}</b></span>` : '') + `<br>`;
+  }
+  if(!clean.length) {
+    h += `⚠️ <b>หมายเหตุ:</b> แนะนำติดตั้ง Jumbo Hotfix Accumulator (JHF) Take ล่าสุดผ่าน CPUSE และตรวจสอบ Check Point SecureKnowledge (SK) ของแต่ละ CVE ด้านล่าง`;
+  }
+  return { ok: false, html: h };
+}
+
+// CVE Table
+function cveTable(arr, v){
+  return `<table>
+    <thead>
+      <tr>
+        <th style="min-width:145px">CVE / Check Point SK</th>
+        <th>Severity</th>
+        <th>CVSS</th>
+        <th>วันที่ประกาศ</th>
+        <th>รายละเอียดช่องโหว่ (Check Point Advisory)</th>
+        <th style="min-width:210px">การแก้ไข (สาย ${esc(branch(v))})</th>
+      </tr>
+    </thead>
+    <tbody>` +
+    arr.map(c => `<tr>
+      <td>
+        <a href="https://nvd.nist.gov/vuln/detail/${esc(c.cve)}" target="_blank" style="color:#f472b6">${esc(c.cve)}</a><br>
+        <a class="mu" href="https://support.checkpoint.com/results/sk/${esc(c.id)}" target="_blank" style="font-size:12px">🔗 ${esc(c.id)}</a>
+      </td>
+      <td><span class="badge ${c.sev}">${c.sev}</span></td>
+      <td><b>${c.score}</b></td>
+      <td class="mu" style="white-space:nowrap">${esc(c.pub)}</td>
+      <td class="desc"><b>${esc(c.title || '')}</b><br>${esc(c.desc || '')}</td>
+      <td>${fixFor(c, v, prod)}</td>
+    </tr>`).join('') +
+    `</tbody></table>`;
+}
+
+// Render Result Card for selected firmware
+function renderResult(){
+  const el = $('result');
+  if(!cur){
+    el.innerHTML = '<div class="card mu" style="text-align:center;padding:28px">👈 กรุณาเลือก Firmware / Jumbo Hotfix Take ด้านบน หรือคลิกจากรายการด้านล่าง เพื่อดูรายละเอียด CVE และวันที่ออก</div>';
+    return;
+  }
+  const aff = affecting(cur), crit = aff.filter(c => c.sev === 'CRITICAL').length;
+  const rec = recommend(cur, aff);
+  const fullDate = relFullThai(cur);
+  const isoD = relIso(cur);
+
+  let dateBannerHtml = '';
+  if (fullDate) {
+    dateBannerHtml = `
+      <div class="release-banner">
+        <div class="release-icon">📅</div>
+        <div class="release-info">
+          <div class="release-label">วันที่ออก Release / Jumbo Hotfix Take ให้ใช้งาน (Official Release Date)</div>
+          <div class="release-date">${esc(fullDate)} <span class="release-iso">[${esc(isoD)}]</span></div>
+        </div>
+      </div>
+    `;
+  } else {
+    dateBannerHtml = `
+      <div class="release-banner" style="border-left-color:var(--mu)">
+        <div class="release-icon">ℹ️</div>
+        <div class="release-info">
+          <div class="release-label">วันที่ออก Firmware / Jumbo Hotfix Take ให้ใช้งาน</div>
+          <div class="release-date" style="color:var(--mu);font-size:14px">ไม่มีข้อมูลวันที่ของ Take นี้ในฐานข้อมูลแคช (อาจเป็น Custom Take หรือพิมพ์ Version เอง — แต่ระบบคำนวณช่วง CVE ให้แล้ว)</div>
+        </div>
+      </div>
+    `;
+  }
+
+  el.innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0">${esc(PRODUCTS[prod].name)} · Version <b>${esc(cur)}</b></h3>
+      ${dateBannerHtml}
+      <div class="stats">
+        <div class="stat"><b style="color:var(--cr)">${crit}</b>Critical CVE</div>
+        <div class="stat"><b style="color:var(--hi)">${aff.length - crit}</b>High CVE</div>
+        <div class="stat"><b style="color:#fff">${aff.length}</b>รวมที่ได้รับผลกระทบ</div>
+      </div>
+      <div class="card rec ${rec.ok ? '' : 'bad'}" style="margin-bottom:0">
+        <div class="rec-title">${rec.ok ? '🛡️ สถานะความปลอดภัย' : '⚠️ คำแนะนำในการอัปเดต (CPUSE / Jumbo Hotfix)'}</div>
+        <div class="rec-body">${rec.html}</div>
+      </div>
+    </div>
+    ${aff.length ? `<div class="card"><h3 style="margin-top:0">รายการช่องโหว่ High &amp; Critical (${aff.length} รายการ)</h3>${cveTable(aff, cur)}</div>` : ''}
+  `;
+}
+
+// Render Firmware Version Chips
+function renderBranches(){
+  const vs = versions(prod);
+  const groups = {};
+  vs.forEach(v => (groups[branch(v)] = groups[branch(v)] || []).push(v));
+
+  $('branches').innerHTML = Object.keys(groups).sort(cmp).reverse().map(b => {
+    const chipsHtml = groups[b].map(v => {
+      const n = affecting(v, prod).length;
+      const fullDate = relFullThai(v, prod);
+      const tooltip = fullDate ? `${v} — ออกเมื่อ: ${fullDate}` : `${v} (ไม่มีข้อมูลวันที่)`;
+      return `<span class="vchip ${v === cur ? 'on' : ''}" data-v="${esc(v)}" title="${esc(tooltip)}">
+        ${esc(v)}<i class="${n ? '' : 'z'}">${n}</i>
+      </span>`;
+    }).join('');
+    return `<div style="margin-bottom:16px">
+      <b style="font-size:16px;color:#f472b6">สาย ${esc(b)}</b>
+      <div class="vgrid" style="margin-top:8px">${chipsHtml}</div>
+    </div>`;
+  }).join('') || '<span class="mu">ไม่มีข้อมูล Firmware</span>';
+
+  document.querySelectorAll('.vchip').forEach(e => {
+    e.onclick = () => setVersion(e.dataset.v, true);
+  });
+}
+
+function setVersion(v, scroll){
+  cur = v;
+  $('fwText').value = '';
+  $('fw').value = versions(prod).includes(v) ? v : '';
+  renderResult();
+  renderBranches();
+  if(scroll) $('result').scrollIntoView({ behavior: 'smooth' });
+}
+
+function setProduct(p){
+  prod = p;
+  cur = '';
+  document.querySelectorAll('.tab[data-p]').forEach(t => t.classList.toggle('on', t.dataset.p === p));
+  const vers = versions(p).reverse();
+  $('fw').innerHTML = '<option value="">— เลือก Firmware / Jumbo Hotfix Take —</option>' +
+    vers.map(v => {
+      const dStr = relShortThai(v, p);
+      const label = dStr ? `${v} — (${dStr})` : v;
+      return `<option value="${esc(v)}">${esc(label)}</option>`;
+    }).join('');
+  $('fwText').value = '';
+  renderResult();
+  renderBranches();
+  if($('cveQ').value.trim().length >= 2) doSearch();
+}
+
+// Format range for display
+const rangeText = m => m.v ? m.v : m.all ? 'ทุกเวอร์ชัน'
+  : ((m.si ? m.si : m.se ? '> ' + m.se : '') +
+     ((m.si || m.se) && (m.ei || m.ee) ? ' ถึง ' : '') +
+     (m.ei ? m.ei : m.ee ? '< ' + m.ee : ''));
+
+// Search CVE function
+function doSearch(){
+  const q = $('cveQ').value.trim().toLowerCase();
+  const el = $('searchRes');
+  if(q.length < 2){
+    el.innerHTML = '';
+    return;
+  }
+  const hits = [];
+  Object.keys(PRODUCTS).forEach(p => {
+    (D[p] || []).forEach(c => {
+      const inText = [c.cve, c.id, c.title, c.desc].some(x => String(x || '').toLowerCase().includes(q));
+      const inVer = norm(c.m).some(m => hit(m, q.toUpperCase()));
+      if(inText || inVer) {
+        hits.push({ p, c });
+      }
+    });
+  });
+
+  if(!hits.length){
+    el.innerHTML = `<div class="mu" style="padding:10px 0">❌ ไม่พบ CVE หรือ SK ที่ตรงกับ "${esc(q)}" (ค้นหาเฉพาะ High &amp; Critical ในฐานข้อมูล Check Point)</div>`;
+    return;
+  }
+
+  hits.sort((a, b) => (b.c.sev === 'CRITICAL') - (a.c.sev === 'CRITICAL') || b.c.score - a.c.score);
+
+  // Group by CVE ID
+  const grouped = {};
+  hits.forEach(h => {
+    const key = (h.c.cve || 'N/A') + '|' + (h.c.id || '');
+    (grouped[key] = grouped[key] || []).push(h);
+  });
+
+  const total = Object.keys(grouped).length;
+  el.innerHTML = `<div class="mu" style="margin-bottom:10px">พบทั้งหมด <b>${total}</b> รายการ ${total > 25 ? '(แสดง 25 รายการแรก)' : ''}</div>` +
+    Object.values(grouped).slice(0, 25).map(arr => {
+      const c = arr[0].c;
+      return `
+        <div class="search-item">
+          <div class="search-head">
+            <a href="https://nvd.nist.gov/vuln/detail/${esc(c.cve)}" target="_blank" style="color:#f472b6;font-size:16px;font-weight:700">${esc(c.cve)}</a>
+            <span class="badge ${c.sev}">${c.sev}</span>
+            <span class="mu">CVSS <b>${c.score}</b> · ประกาศเมื่อ: ${esc(c.pub)}</span>
+            <a class="mu" href="https://support.checkpoint.com/results/sk/${esc(c.id)}" target="_blank" style="margin-left:auto">🔗 ${esc(c.id)}</a>
+          </div>
+          <div style="font-weight:600;margin-bottom:4px">${esc(c.title || '')}</div>
+          <div class="desc mu" style="max-width:100%">${esc((c.desc || '').slice(0, 320))}${(c.desc || '').length > 320 ? '...' : ''}</div>
+          <div class="search-aff">
+            ${arr.map(({ p, c: x }) => {
+              const fixVers = norm(x.fix).filter(f => f.v).map(f => {
+                const fd = relShortThai(f.v, p);
+                return f.v + (fd ? ` (${fd})` : '');
+              });
+              const fixHtml = fixVers.length
+                ? `<span style="color:var(--ok);margin-left:8px">✅ แก้แล้วใน: <b>${esc(fixVers.join(', '))}</b></span>`
+                : '';
+              return `<div style="margin:4px 0">
+                <b>${esc(PRODUCTS[p].name)}</b>: ได้รับผลกระทบใน ${esc(norm(x.m).map(rangeText).join(', '))}
+                ${fixHtml}
+                <a href="#" data-p="${p}" class="btn-pick">เลือกดูผลิตภัณฑ์นี้</a>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+  el.querySelectorAll('.btn-pick').forEach(a => {
+    a.onclick = e => {
+      e.preventDefault();
+      setProduct(a.dataset.p);
+      $('fw').focus();
+      $('fw').scrollIntoView({ behavior: 'smooth' });
+    };
+  });
+}
+
+// Display Database Generation Info
+function showGen(){
+  const g = $('gen');
+  if(D.generated){
+    const age = (Date.now() - new Date(D.generatedIso)) / 864e5;
+    g.innerHTML = 'ฐานข้อมูล Check Point PSIRT (SecureKnowledge &amp; CNA) · อัปเดตล่าสุด: ' + esc(D.generated) +
+      (D.partial ? ' <b style="color:#facc15">⚠️ (ข้อมูลบางส่วน)</b>' : '') +
+      (age > 7 ? ' <b style="color:#facc15">⚠️ (เก่ากว่า 7 วัน)</b>' : '');
+  } else {
+    g.textContent = 'ยังไม่มีข้อมูล — กรุณากดปุ่ม Update';
+  }
+}
+
+// -------------------------------------------------------------------------
+// Update & Stop System (Integrated with server.ps1 /api/update and /api/stop)
+// -------------------------------------------------------------------------
+let pollTimer = null;
+
+async function checkServerStatus() {
+  if (location.protocol === 'file:') return;
+  try {
+    const res = await fetch('api/status');
+    const s = await res.json();
+    if (s.running) {
+      $('upd').disabled = true;
+      $('stop').disabled = false;
+      $('updmsg').textContent = '⏳ กำลังดึงข้อมูลจาก Check Point PSIRT & NVD/MITRE อย่างปลอดภัย...\n' + (s.log || '');
+      if (!pollTimer) {
+        pollTimer = setInterval(pollUpdateStatus, 2000);
+      }
+    }
+  } catch(e) {}
+}
+
+async function pollUpdateStatus() {
+  try {
+    const res = await fetch('api/status');
+    const s = await res.json();
+    if (s.running) {
+      $('updmsg').textContent = '⏳ กำลังดึงข้อมูลช่องโหว่ Check Point (ป้องกัน Rate Limit)...\n' + (s.log || '');
+    } else {
+      clearInterval(pollTimer);
+      pollTimer = null;
+      $('upd').disabled = false;
+      $('stop').disabled = true;
+
+      if (s.exitCode === 0) {
+        await new Promise((resolve, reject) => {
+          const sc = document.createElement('script');
+          sc.src = 'data.js?t=' + Date.now();
+          sc.onload = resolve;
+          sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+        D = window.CVE_DATA || {};
+        showGen();
+        const savedVer = cur;
+        setProduct(prod);
+        if (savedVer) setVersion(savedVer);
+        $('updmsg').textContent = D.partial
+          ? '⚠️ บันทึกข้อมูลเรียบร้อย (ดึงได้บางส่วน: ' + (D.note || 'หยุดก่อนเสร็จ') + ')\nกด Update อีกครั้งเพื่อทำต่อได้ทันที'
+          : '✅ Update ข้อมูลจาก Check Point PSIRT เสร็จสมบูรณ์แล้ว!';
+      } else {
+        $('updmsg').textContent = 'Update สิ้นสุด: ' + (s.log || 'กระบวนการเสร็จสิ้น') + ' — ใช้งานข้อมูลเดิมในแคชต่อได้ทันที';
+      }
+    }
+  } catch(e) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+    $('upd').disabled = false;
+    $('stop').disabled = true;
+  }
+}
+
+$('upd').onclick = async () => {
+  const btn = $('upd'), stopBtn = $('stop'), msg = $('updmsg');
+  if(location.protocol === 'file:'){
+    msg.textContent = '💡 ปุ่ม Update ใช้งานได้เมื่อเปิดผ่าน start.bat (หรือ server.ps1)\nหากเปิดไฟล์ html ตรงๆ จะใช้งานฐานข้อมูลเดิมแบบ Offline';
+    return;
+  }
+  btn.disabled = true;
+  stopBtn.disabled = false;
+  msg.textContent = '🚀 กำลังเริ่มต้นกระบวนการ Update ข้อมูล Check Point...';
+
+  try {
+    const startRes = await fetch('api/update', { method: 'POST' });
+    const startData = await startRes.json();
+    if (startData.started || startData.message) {
+      if (!pollTimer) pollTimer = setInterval(pollUpdateStatus, 2000);
+    }
+  } catch(e) {
+    msg.textContent = '❌ ไม่สามารถเชื่อมต่อ Local Server: ' + e;
+    btn.disabled = false;
+    stopBtn.disabled = true;
+  }
+};
+
+$('stop').onclick = async () => {
+  const stopBtn = $('stop'), msg = $('updmsg');
+  stopBtn.disabled = true;
+  msg.textContent = '⏹ กำลังส่งคำสั่งหยุด... (ระบบจะบันทึกข้อมูลที่ดึงได้แล้วลง data.js ทันที)';
+  try {
+    await fetch('api/stop', { method: 'POST' });
+  } catch(e) {
+    msg.textContent = 'เกิดข้อผิดพลาดในการหยุด: ' + e;
+  }
+};
+
+// Search listener
+$('cveQ').oninput = doSearch;
+
+// Dropdown & Input Listeners
+$('fw').onchange = e => e.target.value ? setVersion(e.target.value) : (cur = '', renderResult());
+$('fwText').oninput = e => {
+  const raw = e.target.value.trim();
+  if (/^[RE]\d+/i.test(raw)) {
+    // Normalize e.g. "r81.20 take 158" -> "R81.20 Take 158", "r82 ga" -> "R82 GA"
+    const normalized = raw
+      .replace(/^r/i, 'R')
+      .replace(/^e/i, 'E')
+      .replace(/\bga\b/i, 'GA')
+      .replace(/\btake\s*(\d+)/i, 'Take $1');
+    cur = normalized;
+    $('fw').value = '';
+    renderResult();
+    renderBranches();
+  }
+};
+
+// Initialize UI
+$('tabs').innerHTML = Object.keys(PRODUCTS).map(p => `<button class="tab" data-p="${p}">${PRODUCTS[p].name}</button>`).join('');
+document.querySelectorAll('.tab[data-p]').forEach(t => t.onclick = () => setProduct(t.dataset.p));
+
+showGen();
+setProduct('gateway');
+checkServerStatus();
+</script>
+</body>
+</html>

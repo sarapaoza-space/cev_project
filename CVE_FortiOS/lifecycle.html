@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Fortinet Lifecycle — EOL / EOS (Firmware &amp; Hardware Devices)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --bg: #f5f5f7;
+  --bg-glass: rgba(251, 251, 253, 0.82);
+  --card: #ffffff;
+  --card2: #f5f5f7;
+  --card-hover: #ebebf0;
+  --bd: rgba(0, 0, 0, 0.08);
+  --bd-strong: rgba(0, 0, 0, 0.14);
+  --tx: #1d1d1f;
+  --mu: #6e6e73;
+  --mu2: #86868b;
+  --ac: #0071e3;
+  --acd: #0077ed;
+  --ac-soft: rgba(0, 113, 227, 0.1);
+  --cr: #ff3b30;
+  --cr-soft: rgba(255, 59, 48, 0.1);
+  --hi: #ff9500;
+  --hi-soft: rgba(255, 149, 0, 0.12);
+  --ok: #34c759;
+  --ok-soft: rgba(52, 199, 89, 0.12);
+  --purp: #af52de;
+  --purp-soft: rgba(175, 82, 222, 0.12);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.1);
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 980px;
+}
+
+[data-theme="dark"] {
+  --bg: #000000;
+  --bg-glass: rgba(22, 22, 23, 0.82);
+  --card: #1c1c1e;
+  --card2: #2c2c2e;
+  --card-hover: #3a3a3c;
+  --bd: rgba(255, 255, 255, 0.1);
+  --bd-strong: rgba(255, 255, 255, 0.18);
+  --tx: #f5f5f7;
+  --mu: #a1a1a6;
+  --mu2: #6e6e73;
+  --ac: #2997ff;
+  --acd: #0071e3;
+  --ac-soft: rgba(41, 151, 255, 0.15);
+  --cr: #ff453a;
+  --cr-soft: rgba(255, 69, 58, 0.16);
+  --hi: #ff9f0a;
+  --hi-soft: rgba(255, 159, 10, 0.16);
+  --ok: #30d158;
+  --ok-soft: rgba(48, 209, 88, 0.16);
+  --purp: #bf5af2;
+  --purp-soft: rgba(191, 90, 242, 0.16);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Sukhumvit Set", "Kanit", "Prompt", sans-serif;
+  background: var(--bg);
+  color: var(--tx);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Navbar */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--bd);
+  padding: 12px 4%;
+  transition: background-color 0.3s ease;
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0071e3, #42a5f5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.25);
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--ac-soft);
+  color: var(--ac);
+}
+
+.brand-text small {
+  display: block;
+  font-size: 12px;
+  color: var(--mu);
+  margin-top: 1px;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Header Buttons */
+.btn-nav-page {
+  background: var(--card);
+  color: var(--tx) !important;
+  border: 1px solid var(--bd-strong);
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none !important;
+  box-shadow: var(--shadow-sm);
+}
+.btn-nav-page:hover {
+  background: var(--ac-soft);
+  border-color: var(--ac);
+  color: var(--ac) !important;
+  transform: translateY(-1px);
+}
+
+.btn-upd {
+  background: var(--ac);
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25);
+}
+.btn-upd:hover:not(:disabled) {
+  background: var(--acd);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
+}
+.btn-upd:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-stop {
+  background: var(--cr-soft);
+  color: var(--cr);
+  border: 1px solid rgba(255, 59, 48, 0.25);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-stop:hover:not(:disabled) {
+  background: var(--cr);
+  color: #fff;
+}
+.btn-stop:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  border-color: transparent;
+  background: var(--card2);
+  color: var(--mu);
+}
+
+.btn-theme {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--bd-strong);
+  background: var(--card);
+  color: var(--tx);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+.btn-theme:hover {
+  background: var(--card2);
+  transform: scale(1.05);
+}
+
+#updmsg {
+  width: 100%;
+  text-align: right;
+  white-space: pre-line;
+  font-size: 12px;
+  color: var(--mu);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+#updmsg:empty { display: none; }
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 4% 60px;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  margin: 6px 0 26px;
+}
+.hero h2 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  background: linear-gradient(90deg, var(--tx) 0%, var(--ac) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--mu);
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-md);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.card h3 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Lifecycle Concept Visual Pipeline */
+.timeline-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 18px 0 6px;
+}
+.t-step {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--card2);
+  border: 1px solid var(--bd);
+  position: relative;
+  border-top: 4px solid var(--ac);
+}
+.t-step.s-active { border-top-color: var(--ok); }
+.t-step.s-eoes   { border-top-color: var(--hi); }
+.t-step.s-ext    { border-top-color: var(--purp); }
+.t-step.s-eos    { border-top-color: var(--cr); }
+
+.t-phase {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.t-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--tx);
+}
+.t-desc {
+  font-size: 13.5px;
+  color: var(--mu);
+  line-height: 1.55;
+}
+
+/* Concept Grid (3 Pillars: EOL, EOS, Extended Support) */
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.concept-card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.concept-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.concept-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.concept-title h4 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.concept-title span {
+  font-size: 12.5px;
+  color: var(--mu);
+  font-weight: 600;
+}
+.concept-body {
+  font-size: 14px;
+  color: var(--tx);
+  line-height: 1.65;
+}
+.concept-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--mu);
+  line-height: 1.6;
+}
+.concept-list li {
+  margin-bottom: 6px;
+}
+.concept-list b {
+  color: var(--tx);
+}
+
+/* Tabs */
+.tabs-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  background: var(--card2);
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--bd);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.tab {
+  padding: 9px 22px;
+  border: none;
+  background: transparent;
+  color: var(--mu);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.tab:hover:not(.on) {
+  color: var(--tx);
+}
+.tab.on {
+  background: var(--card);
+  color: var(--tx);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Hardware Dropdown & Button Controls */
+.hw-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.hw-ctrl-box {
+  background: var(--card2);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+.hw-ctrl-box label {
+  display: block;
+  color: var(--mu);
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: 0.01em;
+}
+select {
+  width: 100%;
+  padding: 12px 36px 12px 15px;
+  background: var(--card);
+  color: var(--tx);
+  border: 1px solid var(--bd-strong);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+select:focus {
+  outline: none;
+  border-color: var(--ac);
+  box-shadow: 0 0 0 4px var(--ac-soft);
+}
+
+.hw-btn-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-hw-show {
+  flex: 1;
+  min-width: 145px;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--bd-strong);
+  background: var(--card);
+  color: var(--tx);
+}
+.btn-hw-show.btn-sup:hover, .btn-hw-show.btn-sup.on {
+  background: var(--ok);
+  color: #fff;
+  border-color: var(--ok);
+  box-shadow: 0 4px 14px rgba(52, 199, 89, 0.3);
+}
+.btn-hw-show.btn-unsup:hover, .btn-hw-show.btn-unsup.on {
+  background: var(--cr);
+  color: #fff;
+  border-color: var(--cr);
+  box-shadow: 0 4px 14px rgba(255, 59, 48, 0.3);
+}
+.btn-hw-show.btn-warn:hover, .btn-hw-show.btn-warn.on {
+  background: var(--hi);
+  color: #fff;
+  border-color: var(--hi);
+  box-shadow: 0 4px 14px rgba(255, 149, 0, 0.3);
+}
+.btn-hw-clear {
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--mu);
+  transition: all 0.2s;
+}
+.btn-hw-clear:hover {
+  color: var(--tx);
+  border-color: var(--bd-strong);
+}
+
+/* Single Hardware Model Result Card */
+.hw-detail-card {
+  background: var(--card2);
+  border: 1px solid var(--bd-strong);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  margin-top: 12px;
+}
+.hw-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--bd);
+  margin-bottom: 16px;
+}
+.hw-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 14px;
+}
+.hw-metric {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+.hw-metric-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mu);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+}
+.hw-metric-val {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--tx);
+}
+
+/* Filter Pills & Toolbar (for Firmware section) */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.filter-pills {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: var(--card2);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--bd);
+}
+.fpill {
+  border: none;
+  background: transparent;
+  color: var(--mu);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.fpill.on {
+  background: var(--card);
+  color: var(--tx);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.st-active {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border: 1px solid rgba(52, 199, 89, 0.3);
+}
+.st-eoes {
+  background: var(--hi-soft);
+  color: var(--hi);
+  border: 1px solid rgba(255, 149, 0, 0.3);
+}
+.st-eos {
+  background: var(--cr-soft);
+  color: var(--cr);
+  border: 1px solid rgba(255, 59, 48, 0.3);
+}
+.st-ext {
+  background: var(--purp-soft);
+  color: var(--purp);
+  border: 1px solid rgba(175, 82, 222, 0.3);
+  font-size: 11px;
+  padding: 2px 8px;
+  margin-left: 6px;
+}
+
+/* Sub-section Banner */
+.section-split-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  margin: 14px 0 12px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.split-eos {
+  background: var(--cr-soft);
+  border: 1px solid rgba(255, 59, 48, 0.28);
+  color: var(--cr);
+}
+.split-warn {
+  background: var(--hi-soft);
+  border: 1px solid rgba(255, 149, 0, 0.28);
+  color: var(--hi);
+}
+.split-ok {
+  background: var(--ok-soft);
+  border: 1px solid rgba(52, 199, 89, 0.28);
+  color: var(--ok);
+}
+
+/* Table */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bd);
+  margin-bottom: 18px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+}
+th, td {
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--bd);
+  text-align: left;
+  vertical-align: middle;
+}
+th {
+  background: var(--card2);
+  color: var(--mu);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr { transition: background-color 0.15s ease; }
+tbody tr:hover { background: var(--card2); }
+
+.branch-tag {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--tx);
+  display: inline-flex;
+  align-items: center;
+}
+.date-main {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--tx);
+}
+.date-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--mu);
+  margin-top: 2px;
+}
+.remain-pill {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.mu { color: var(--mu); }
+a {
+  color: var(--ac);
+  text-decoration: none;
+  font-weight: 600;
+}
+a:hover { text-decoration: underline; }
+
+.info-banner {
+  background: var(--ac-soft);
+  border: 1px solid rgba(0, 113, 227, 0.25);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  font-size: 13.5px;
+  color: var(--tx);
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--mu);
+  margin-top: 36px;
+  border-top: 1px solid var(--bd);
+  padding-top: 20px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .card { padding: 18px; border-radius: 18px; }
+  .tabs { width: 100%; justify-content: center; border-radius: 16px; }
+  .tab { flex: 1 1 45%; text-align: center; padding: 8px 12px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-icon">⏳</div>
+      <div class="brand-text">
+        <h1>Fortinet Lifecycle <span class="brand-badge">Firmware &amp; Hardware EOS</span></h1>
+        <small id="lcGenInfo">ข้อมูลวงจรชีวิต Firmware และอุปกรณ์ Hardware</small>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="index.html" class="btn-nav-page">🛡️ กลับหน้าตรวจสอบ CVE</a>
+      <button id="updLc" class="btn-upd" title="อัปเดตฐานข้อมูล EOL / EOS แยกจากหน้า CVE">🔄 อัปเดตข้อมูล EOL/EOS</button>
+      <button id="stopLc" class="btn-stop" disabled>⏹ หยุด</button>
+      <button id="themeBtn" class="btn-theme" title="สลับโหมดสี สว่าง / มืด">🌙</button>
+    </div>
+    <div id="updmsg"></div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h2>ตาราง EOL / EOS ของ Firmware และอุปกรณ์ (Hardware Appliances)</h2>
+    <p>เลือกรุ่นอุปกรณ์จาก Dropdown หรือกดปุ่มเพื่อแสดงรายการรุ่นที่รองรับ / ไม่รองรับ (End of Support) พร้อมตาราง Firmware Branches</p>
+  </div>
+
+  <!-- 1. คำอธิบาย EOL / EOS / Extended Support -->
+  <div class="concept-grid">
+    <!-- EOL / EOO / EOES -->
+    <div class="concept-card">
+      <div class="concept-head">
+        <div class="concept-icon" style="background:var(--hi-soft);color:var(--hi)">⚠️</div>
+        <div class="concept-title">
+          <h4>EOL, EOES &amp; EOO คืออะไร?</h4>
+          <span>End of Life / Engineering Support / End of Order</span>
+        </div>
+      </div>
+      <div class="concept-body">
+        <b>EOL (End of Life)</b> คือระยะเริ่มต้นของการยุติวงจรผลิตภัณฑ์ ซึ่งในระบบของ Fortinet แบ่งออกเป็น 2 ส่วนชัดเจน:
+        <ul class="concept-list">
+          <li><b>ฝั่ง Firmware (เรียกว่า EOES - End of Engineering Support):</b> ปกติคือ <b>36 เดือน (3 ปี)</b> หลังวันเปิดตัว (GA) เมื่อพ้นวัน EOES ทีมวิศวกรจะ<b>หยุดออก Patch แก้บั๊กทั่วไปและหยุดเพิ่มฟีเจอร์ใหม่</b> โดยจะเข้าสู่ระยะ <i>"Must-Fix"</i> ที่ออกแพตช์เฉพาะช่องโหว่ความปลอดภัยระดับวิกฤต (Critical CVE) เท่านั้น</li>
+          <li><b>ฝั่งตัวเครื่อง Hardware (เรียกว่า EOO - End of Order):</b> คือวันสุดท้ายที่สามารถสั่งซื้ออุปกรณ์รุ่นนั้นจาก Fortinet ได้ หลังจากผ่านวัน EOO ตัวเครื่องจะยังใช้งานและซัพพอร์ตต่อไปได้อีก <b>60 เดือน (5 ปี)</b> จนกว่าจะถึงวัน EOS</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- EOS -->
+    <div class="concept-card">
+      <div class="concept-head">
+        <div class="concept-icon" style="background:var(--cr-soft);color:var(--cr)">🛑</div>
+        <div class="concept-title">
+          <h4>EOS (หรือ EOSL) คืออะไร?</h4>
+          <span>End of Support / End of Service Life</span>
+        </div>
+      </div>
+      <div class="concept-body">
+        <b>EOS (End of Support)</b> คือ <b>"วันสิ้นสุดการให้บริการและการสนับสนุนทั้งหมดอย่างถาวร"</b> ทั้งสำหรับ Firmware (ปกติ 54 เดือนหลัง GA) และตัวเครื่อง Hardware (60 เดือนหลัง EOO):
+        <ul class="concept-list">
+          <li><b>ไม่มี Security Patch &amp; ไม่รับเคลม RMA:</b> หากเป็น Firmware ที่ EOS จะไม่มีการออกแพตช์อุดช่องโหว่ CVE ใหม่อีกต่อไป และหากเป็นตัวเครื่อง Hardware ที่ EOS จะไม่สามารถเคลมเปลี่ยนเครื่อง (RMA) หรือรับการอัปเดตฐานข้อมูลป้องกันภัยคุกคามได้</li>
+          <li><b>เปิดเคส TAC ไม่ได้:</b> ศูนย์บริการเทคนิค (FortiCare TAC) จะยุติการให้บริการช่วยเหลือสำหรับรุ่นที่ผ่านวัน EOS แล้ว</li>
+          <li><b>ไม่ผ่านเกณฑ์ Audit / Compliance:</b> อุปกรณ์หรือ Firmware ที่ EOS แล้วถือเป็นความเสี่ยงระดับสูงตามมาตรฐาน ISO 27001, PCI-DSS และกฎหมายไซเบอร์</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Extended Support -->
+    <div class="concept-card">
+      <div class="concept-head">
+        <div class="concept-icon" style="background:var(--purp-soft);color:var(--purp)">🛡️</div>
+        <div class="concept-title">
+          <h4>Extended Support &amp; LSED คืออะไร?</h4>
+          <span>การขยายเวลาซัพพอร์ต &amp; วันสุดท้ายของการต่อสัญญา</span>
+        </div>
+      </div>
+      <div class="concept-body">
+        <b>Extended Support</b> คือการขยายอายุการดูแลรักษาเพิ่มเติมจากเกณฑ์มาตรฐาน ซึ่งมี 3 รูปแบบสำคัญ:
+        <ul class="concept-list">
+          <li><b>1. Official Firmware Extension (+1 ปี):</b> Fortinet ประกาศขยายอายุ EOES และ EOS ให้กับ Branch หลักอย่าง <b>Branch 7.4 และ 7.6</b> เพิ่มขึ้นอีก 1 ปีเต็ม (ตามประกาศ <i>CSB-260330-1</i>) ทำให้มีอายุซัพพอร์ตยาวนานถึง 5.5 ปี</li>
+          <li><b>2. ช่วง Engineering-to-EOS (18 เดือนหลัง EOES):</b> ช่วงเวลา 18 เดือนระหว่างวัน EOES ถึงวัน EOS ที่ Firmware ยังได้รับการดูแลแก้ไขเฉพาะช่องโหว่ความปลอดภัยสำคัญ (Extended Security Maintenance)</li>
+          <li><b>3. LSED (Last Service Extension Date ของอุปกรณ์):</b> วันสุดท้ายที่อนุญาตให้ซื้อหรือต่ออายุสัญญา FortiCare/FortiGuard บนเครื่องฮาร์ดแวร์ได้ (ปกติคือ <b>12 เดือนก่อนถึงวัน EOS ของเครื่อง</b>) หากพ้นวัน LSED จะไม่สามารถซื้อต่อสัญญาเพิ่มได้อีก</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. แผนภาพเส้นเวลาวงจรชีวิต (Lifecycle Phases) -->
+  <div class="card">
+    <h3>🔄 ภาพรวม 4 ระยะในวงจรชีวิต (Software &amp; Hardware Lifecycle Phases)</h3>
+    <div class="timeline-bar">
+      <div class="t-step s-active">
+        <div class="t-phase" style="color:var(--ok)">ระยะที่ 1 · Active Support</div>
+        <div class="t-title">🟢 Active (GA → EOES / ก่อน EOO)</div>
+        <div class="t-desc"><b>Firmware:</b> ได้รับแพตช์แก้บั๊กทั่วไปและแก้ CVE ครบถ้วน (36 เดือนแรก)<br><b>Hardware:</b> รุ่นปัจจุบันที่ยังวางจำหน่ายและต่อสัญญาได้ตามปกติ</div>
+      </div>
+      <div class="t-step s-eoes">
+        <div class="t-phase" style="color:var(--hi)">ระยะที่ 2 · ช่วงเฝ้าระวัง</div>
+        <div class="t-title">🟠 Post-EOES / Post-EOO &amp; LSED</div>
+        <div class="t-desc"><b>Firmware:</b> พ้นวัน EOES แล้ว ออกแพตช์เฉพาะ Critical CVE เท่านั้น<br><b>Hardware:</b> หยุดขายเครื่องใหม่แล้ว (Post-EOO) หรือเลยวันต่อสัญญาวันสุดท้าย (Post-LSED)</div>
+      </div>
+      <div class="t-step s-ext">
+        <div class="t-phase" style="color:var(--purp)">พิเศษ · Extended Support</div>
+        <div class="t-title">🟣 Extended Lifecycle (+12 เดือน)</div>
+        <div class="t-desc">สำหรับ Firmware <b>Branch 7.4 &amp; 7.6</b> ที่ได้รับสิทธิ์ขยายอายุ Active Engineering เพิ่มเป็น <b>48 เดือน (4 ปี)</b> และขยาย EOS ไปถึง <b>66 เดือน (5.5 ปี)</b></div>
+      </div>
+      <div class="t-step s-eos">
+        <div class="t-phase" style="color:var(--cr)">ระยะสุดท้าย · สิ้นสุดถาวร</div>
+        <div class="t-title">🔴 End of Support (EOS / EOSL)</div>
+        <div class="t-desc">สิ้นสุดการสนับสนุนทุกชนิด ไม่มีการออกแพตช์แก้ CVE ใดๆ ไม่สามารถเคลมฮาร์ดแวร์ (RMA) หรือเปิดเคส TAC ได้ <b>ต้อง Upgrade หรือเปลี่ยนเครื่องทดแทน</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. แถบเลือกผลิตภัณฑ์ (FortiGate, FortiAnalyzer, FortiManager, FortiProxy) -->
+  <div class="tabs-wrap">
+    <div class="tabs" id="prodTabs"></div>
+  </div>
+
+  <!-- 4. ส่วนที่ 1: อุปกรณ์ Hardware (เลือกจาก Dropdown หรือกดปุ่มแสดงรุ่นที่รองรับ / ไม่รองรับ) -->
+  <div class="card">
+    <div style="margin-bottom:16px">
+      <h3 style="margin:0 0 4px" id="hwTitle">🖥️ ตรวจสอบสถานะอุปกรณ์ Hardware Appliances</h3>
+      <span class="mu" style="font-size:13px">เลือกรุ่นอุปกรณ์จาก Dropdown เพื่อดูรายละเอียดเฉพาะรุ่น หรือกดปุ่มด้านขวาเพื่อเปิดดูตารางรุ่นที่รองรับ / ไม่รองรับ (End of Support)</span>
+    </div>
+
+    <div class="hw-controls-grid">
+      <!-- Dropdown เลือกรุ่น -->
+      <div class="hw-ctrl-box">
+        <label>1. เลือกรุ่นอุปกรณ์ (Hardware Model Dropdown)</label>
+        <select id="hwSelect"></select>
+      </div>
+
+      <!-- ปุ่มกดแสดงรุ่นที่รองรับ / ไม่รองรับ -->
+      <div class="hw-ctrl-box">
+        <label>2. หรือกดปุ่มเพื่อแสดงรายการอุปกรณ์ตามสถานะ</label>
+        <div class="hw-btn-group">
+          <button type="button" class="btn-hw-show btn-sup" id="btnShowSup"></button>
+          <button type="button" class="btn-hw-show btn-warn" id="btnShowWarn" style="display:none"></button>
+          <button type="button" class="btn-hw-show btn-unsup" id="btnShowUnsup"></button>
+          <button type="button" class="btn-hw-clear" id="btnClearHw" style="display:none" title="ซ่อนรายการ">✕ ซ่อน</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- พื้นที่แสดงผลเมื่อเลือกรุ่นจาก Dropdown หรือกดปุ่ม -->
+    <div id="hwContent"></div>
+  </div>
+
+  <!-- 5. ส่วนที่ 2: ตาราง Firmware Branches (แสดงเหมือนเดิม) -->
+  <div class="card">
+    <div class="toolbar">
+      <div>
+        <h3 style="margin:0" id="swTitle">💿 สถานะ Firmware Branches — แยกเวอร์ชัน End of Support</h3>
+        <span class="mu" style="font-size:13px">เปรียบเทียบวันเปิดตัว (GA), วันสิ้นสุดวิศวกรรม (EOES) และวันสิ้นสุดซัพพอร์ต (EOS) พร้อมรุ่นปลอดภัย (0 CVE) จากฐานข้อมูลในเครื่อง</span>
+      </div>
+      <div class="filter-pills" id="swFilter">
+        <button class="fpill on" data-sf="split">📋 แยกหมวดหมู่ (Supported vs EOS)</button>
+        <button class="fpill" data-sf="active">🟢 เฉพาะ Firmware ที่ยังรองรับ</button>
+        <button class="fpill" data-sf="eos">🔴 เฉพาะ Firmware ที่ End of Support แล้ว</button>
+      </div>
+    </div>
+
+    <div id="swContent"></div>
+
+    <div class="info-banner">
+      <div style="font-size:20px">💡</div>
+      <div>
+        <b>ข้อควรระวังเรื่องความเข้ากันได้ระหว่าง Hardware และ Firmware:</b><br>
+        • อุปกรณ์รุ่นเก่าที่ยังไม่ถึงวัน EOS ของตัวเครื่อง (เช่น <b>FortiGate 30E / 50E</b>) อาจรองรับ Firmware สูงสุดได้เพียง <b>FortiOS 6.2</b> ซึ่งตัว Firmware 6.2 นั้นเข้าสู่สถานะ <b>EOS</b> ไปแล้ว ทำให้อุปกรณ์ไม่ได้รับแพตช์ความปลอดภัยใหม่ จึงควรพิจารณาเปลี่ยนเครื่อง (Hardware Trade-Up) ไปพร้อมกัน<br>
+        • สำหรับอุปกรณ์ที่รองรับ <b>Branch 7.4 หรือ 7.6</b> แนะนำให้อัปเกรดขึ้นมาอยู่บน 2 สายนี้ เนื่องจากได้รับสิทธิ์ <b>Extended Support (+1 ปี)</b>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    แหล่งข้อมูลอ้างอิง: <b>Fortinet Product Life Cycle Policy, Customer Support Bulletin (CSB-260330-1) &amp; endoflife.date API v1</b><br>
+    กดปุ่ม <b>"🔄 อัปเดตข้อมูล EOL/EOS"</b> ด้านบนเพื่อซิงค์ข้อมูลวงจรชีวิตล่าสุด (แยกการทำงานอิสระจากปุ่มอัปเดต CVE ในหน้าแรก) · <a href="https://support.fortinet.com/Information/ProductLifeCycle.aspx" target="_blank">Fortinet Product Life Cycle Portal ↗</a>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script src="lifecycle-data.js"></script>
+<script>
+const PRODUCTS = {
+  fortigate:     { name: 'FortiGate (FortiOS)' },
+  fortianalyzer: { name: 'FortiAnalyzer' },
+  fortimanager:  { name: 'FortiManager' },
+  fortiproxy:    { name: 'FortiProxy' }
+};
+
+let D = window.CVE_DATA || {};
+let LDB = window.LIFECYCLE_DB || {};
+let prod = 'fortigate';
+let selectedHwModel = ''; // รุ่นที่เลือกจาก Dropdown
+let hwGroupView = '';     // '' | 'active' | 'warn' | 'eos'
+let swMode = 'split';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Theme Toggle
+function initTheme() {
+  const saved = localStorage.getItem('apple_theme');
+  if (saved === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    $('themeBtn').textContent = '☀️';
+  }
+}
+$('themeBtn').onclick = () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('apple_theme', 'light');
+    $('themeBtn').textContent = '🌙';
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('apple_theme', 'dark');
+    $('themeBtn').textContent = '☀️';
+  }
+};
+initTheme();
+
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+function formatThaiDate(iso) {
+  if (!iso || iso === 'Active') return 'ยังวางจำหน่าย / รองรับปกติ';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${TH_M[m - 1]} ${y} (พ.ศ. ${y + 543})`;
+}
+
+function diffDays(iso) {
+  if (!iso || iso === 'Active' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 99999;
+  const target = new Date(iso + 'T00:00:00');
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return Math.round((target - now) / 86400000);
+}
+
+function formatRemaining(days) {
+  if (days >= 50000) return 'รุ่นปัจจุบัน (ยังไม่ประกาศ EOS)';
+  if (days < 0) {
+    const abs = Math.abs(days);
+    if (abs > 365) return `สิ้นสุดมาแล้ว ${(abs / 365).toFixed(1)} ปี`;
+    if (abs > 30) return `สิ้นสุดมาแล้ว ${Math.round(abs / 30)} เดือน`;
+    return `สิ้นสุดมาแล้ว ${abs} วัน`;
+  }
+  if (days === 0) return 'สิ้นสุดวันนี้';
+  if (days > 365) return `เหลืออีก ${(days / 365).toFixed(1)} ปี (${days} วัน)`;
+  if (days > 60) return `เหลืออีก ${Math.round(days / 30)} เดือน (${days} วัน)`;
+  return `เหลืออีก ${days} วัน`;
+}
+
+// Version & CVE calculation helpers
+const parseVer = v => String(v).split(/[.\-:]/).map(x => parseInt(x) || 0);
+function cmp(a, b){
+  a = parseVer(a); b = parseVer(b);
+  for(let i = 0; i < Math.max(a.length, b.length); i++){
+    const d = (a[i] || 0) - (b[i] || 0);
+    if(d) return d;
+  }
+  return 0;
+}
+const getBranch = v => parseVer(v).slice(0, 2).join('.');
+function hit(m, v){
+  if(m.all) return true;
+  if(m.v !== undefined) return cmp(m.v, v) === 0;
+  if(m.si && cmp(v, m.si) < 0) return false;
+  if(m.se && cmp(v, m.se) <= 0) return false;
+  if(m.ei && cmp(v, m.ei) > 0) return false;
+  if(m.ee && cmp(v, m.ee) >= 0) return false;
+  return true;
+}
+const norm = x => Array.isArray(x) ? x : (x ? [x] : []);
+const list = (p) => (D[p || prod] || []);
+const affecting = (v, p) => list(p).filter(c => norm(c.m).some(m => hit(m, v)));
+
+function versionsForBranch(p, b) {
+  const docs = ((D.versions || {})[p] || []).filter(v => getBranch(v) === b);
+  return docs.sort(cmp);
+}
+
+// Evaluate Hardware Lifecycle Status
+function evalHwStatus(h) {
+  const dEos = diffDays(h.eos);
+  const dLsed = diffDays(h.lsed);
+  const dEoo = diffDays(h.eoo);
+  if (dEos < 0) {
+    return {
+      group: 'eos',
+      shortText: '🔴 ไม่รองรับ (EOS แล้ว)',
+      badge: '<span class="badge st-eos">🔴 ไม่รองรับ / End of Support (EOS แล้ว)</span>'
+    };
+  }
+  if (dLsed < 0 || dEos <= 365) {
+    return {
+      group: 'warn',
+      shortText: '🟠 ยังรองรับ (ใกล้ EOS / เลยวันต่อสัญญา LSED)',
+      badge: '<span class="badge st-eoes">🟠 ใกล้ EOS (เลยวันต่อสัญญา LSED)</span>'
+    };
+  }
+  if (dEoo < 0) {
+    return {
+      group: 'active',
+      shortText: '🟢 รองรับ (Post-EOO)',
+      badge: '<span class="badge st-active">🟢 รองรับ (หยุดขายเครื่องใหม่/Post-EOO)</span>'
+    };
+  }
+  return {
+    group: 'active',
+    shortText: '🟢 รองรับ (รุ่นปัจจุบัน)',
+    badge: '<span class="badge st-active">🟢 รองรับ (รุ่นปัจจุบัน Active)</span>'
+  };
+}
+
+// Evaluate Software Lifecycle Status
+function evalSwStatus(r) {
+  const dEoes = diffDays(r.eoes);
+  const dEos = diffDays(r.eos);
+  if (dEos < 0) {
+    return {
+      group: 'eos',
+      badge: '<span class="badge st-eos">🔴 EOS (สิ้นสุดการซัพพอร์ต)</span>'
+    };
+  }
+  if (dEoes < 0) {
+    return {
+      group: 'active',
+      badge: '<span class="badge st-eoes">🟠 Post-EOES (เฉพาะแก้ CVE วิกฤต)</span>'
+    };
+  }
+  return {
+    group: 'active',
+    badge: '<span class="badge st-active">🟢 Active Support (ซัพพอร์ตเต็มรูปแบบ)</span>'
+  };
+}
+
+function buildHwTable(items) {
+  if (!items.length) {
+    return `<div class="mu" style="text-align:center;padding:18px;background:var(--card2);border-radius:12px;margin-bottom:14px">ไม่มีรายการอุปกรณ์ในหมวดหมู่นี้</div>`;
+  }
+  const rowsHtml = items.map(h => {
+    const st = evalHwStatus(h);
+    const dEos = diffDays(h.eos);
+    const dLsed = diffDays(h.lsed);
+    const eosPill = dEos < 0
+      ? 'background:var(--cr-soft);color:var(--cr)'
+      : (dEos <= 365 ? 'background:var(--hi-soft);color:var(--hi)' : 'background:var(--ok-soft);color:var(--ok)');
+    const lsedPill = dLsed < 0
+      ? 'background:var(--hi-soft);color:var(--hi)'
+      : 'background:var(--card2);color:var(--mu)';
+
+    return `<tr>
+      <td>
+        <div class="branch-tag" style="font-size:15.5px">${esc(h.model)}</div>
+        <span class="date-sub">${esc(h.series)} · ${esc(h.tier)}</span>
+      </td>
+      <td>${st.badge}</td>
+      <td>
+        <div class="date-main">${esc(formatThaiDate(h.eoo))}</div>
+        ${h.eoo !== 'Active' ? `<span class="date-sub">ISO: ${esc(h.eoo)}</span>` : ''}
+      </td>
+      <td>
+        <div class="date-main">${esc(formatThaiDate(h.lsed))}</div>
+        ${h.lsed !== 'Active' ? `<span class="date-sub">ISO: ${esc(h.lsed)}</span><span class="remain-pill" style="${lsedPill}">${esc(formatRemaining(dLsed))}</span>` : ''}
+      </td>
+      <td>
+        <div class="date-main">${esc(formatThaiDate(h.eos))}</div>
+        ${h.eos !== 'Active' ? `<span class="date-sub">ISO: ${esc(h.eos)}</span>` : ''}
+        <span class="remain-pill" style="${eosPill}">${esc(formatRemaining(dEos))}</span>
+      </td>
+      <td><b style="color:var(--ac)">${esc(h.maxOs)}</b></td>
+      <td style="font-size:13.5px;font-weight:600">${esc(h.rep)}</td>
+    </tr>`;
+  }).join('');
+
+  return `<div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>รุ่นอุปกรณ์ (Hardware Model)</th>
+          <th>สถานะ (Lifecycle Status)</th>
+          <th>หยุดจำหน่าย (EOO Date)</th>
+          <th>ต่อสัญญาวันสุดท้าย (LSED)</th>
+          <th>สิ้นสุดซัพพอร์ต (EOS Date)</th>
+          <th>OS สูงสุด</th>
+          <th>รุ่นทดแทน (Replacement)</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  </div>`;
+}
+
+function buildSingleHwDetail(h) {
+  const st = evalHwStatus(h);
+  const dEos = diffDays(h.eos);
+  const dLsed = diffDays(h.lsed);
+  const dEoo = diffDays(h.eoo);
+  const borderColor = st.group === 'eos' ? 'var(--cr)' : (st.group === 'warn' ? 'var(--hi)' : 'var(--ok)');
+
+  return `
+    <div class="hw-detail-card" style="border-left: 5px solid ${borderColor}">
+      <div class="hw-detail-head">
+        <div>
+          <div style="font-size:21px;font-weight:800;color:var(--tx)">${esc(h.model)}</div>
+          <div class="mu" style="font-size:13px">${esc(h.series)} · กลุ่มอุปกรณ์: ${esc(h.tier)}</div>
+        </div>
+        <div>${st.badge}</div>
+      </div>
+      <div class="hw-detail-grid">
+        <div class="hw-metric">
+          <div class="hw-metric-label">วันหยุดจำหน่าย (EOO Date)</div>
+          <div class="hw-metric-val">${esc(formatThaiDate(h.eoo))}</div>
+          ${h.eoo !== 'Active' ? `<span class="date-sub">ISO: ${esc(h.eoo)} (${esc(formatRemaining(dEoo))})</span>` : ''}
+        </div>
+        <div class="hw-metric">
+          <div class="hw-metric-label">ต่อสัญญาวันสุดท้าย (LSED)</div>
+          <div class="hw-metric-val">${esc(formatThaiDate(h.lsed))}</div>
+          ${h.lsed !== 'Active' ? `<span class="date-sub">ISO: ${esc(h.lsed)} (${esc(formatRemaining(dLsed))})</span>` : ''}
+        </div>
+        <div class="hw-metric">
+          <div class="hw-metric-label">สิ้นสุดซัพพอร์ต (EOS Date)</div>
+          <div class="hw-metric-val" style="color:${borderColor}">${esc(formatThaiDate(h.eos))}</div>
+          ${h.eos !== 'Active' ? `<span class="date-sub">ISO: ${esc(h.eos)} · <b>${esc(formatRemaining(dEos))}</b></span>` : `<span class="date-sub">${esc(formatRemaining(dEos))}</span>`}
+        </div>
+        <div class="hw-metric">
+          <div class="hw-metric-label">Firmware สูงสุด &amp; รุ่นทดแทน</div>
+          <div class="hw-metric-val" style="color:var(--ac)">OS สูงสุด: ${esc(h.maxOs)}</div>
+          <span class="date-sub">รุ่นทดแทน: <b>${esc(h.rep)}</b></span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function populateHwDropdown() {
+  const allHw = ((LDB.hardware || {})[prod] || []);
+  const supList = allHw.filter(h => evalHwStatus(h).group !== 'eos');
+  const eosList = allHw.filter(h => evalHwStatus(h).group === 'eos');
+
+  let html = '<option value="">— เลือกรุ่นอุปกรณ์เพื่อดูรายละเอียด (หรือกดปุ่มด้านขวา) —</option>';
+  if (supList.length) {
+    html += `<optgroup label="🟢 รุ่นที่ยังรองรับ (Supported — ${supList.length} รุ่น)">`;
+    supList.forEach(h => {
+      const st = evalHwStatus(h);
+      const eosTxt = h.eos === 'Active' ? 'Active' : `EOS: ${h.eos}`;
+      html += `<option value="${esc(h.model)}">${esc(h.model)}  ·  ${esc(st.shortText)} (${esc(eosTxt)})</option>`;
+    });
+    html += `</optgroup>`;
+  }
+  if (eosList.length) {
+    html += `<optgroup label="🔴 รุ่นที่ไม่รองรับแล้ว (End of Support / EOS — ${eosList.length} รุ่น)">`;
+    eosList.forEach(h => {
+      html += `<option value="${esc(h.model)}">${esc(h.model)}  ·  🔴 ไม่รองรับ (EOS: ${esc(h.eos)})</option>`;
+    });
+    html += `</optgroup>`;
+  }
+  $('hwSelect').innerHTML = html;
+  $('hwSelect').value = selectedHwModel;
+}
+
+function renderHardware() {
+  const allHw = ((LDB.hardware || {})[prod] || []);
+  const eosList = allHw.filter(h => evalHwStatus(h).group === 'eos');
+  const warnList = allHw.filter(h => evalHwStatus(h).group === 'warn');
+  const activeOnlyList = allHw.filter(h => evalHwStatus(h).group === 'active');
+  const allSupportedList = allHw.filter(h => evalHwStatus(h).group !== 'eos'); // รวมทั้ง active และ warn
+
+  $('hwTitle').textContent = `🖥️ ตรวจสอบสถานะอุปกรณ์ Hardware Appliances (${PRODUCTS[prod].name})`;
+
+  // อัปเดตข้อความบนปุ่มกด
+  $('btnShowSup').innerHTML = `🟢 รุ่นที่รองรับ (${allSupportedList.length} รุ่น)`;
+  $('btnShowUnsup').innerHTML = `🔴 รุ่นที่ไม่รองรับ / EOS (${eosList.length} รุ่น)`;
+  if (warnList.length) {
+    $('btnShowWarn').style.display = 'inline-flex';
+    $('btnShowWarn').innerHTML = `🟠 ใกล้ EOS / Post-LSED (${warnList.length} รุ่น)`;
+  } else {
+    $('btnShowWarn').style.display = 'none';
+  }
+
+  // สถานะปุ่ม Active
+  $('btnShowSup').classList.toggle('on', hwGroupView === 'sup');
+  $('btnShowWarn').classList.toggle('on', hwGroupView === 'warn');
+  $('btnShowUnsup').classList.toggle('on', hwGroupView === 'eos');
+  $('btnClearHw').style.display = (selectedHwModel || hwGroupView) ? 'inline-flex' : 'none';
+
+  // กรณีที่ 1: ผู้ใช้เลือกรุ่นใดรุ่นหนึ่งจาก Dropdown
+  if (selectedHwModel) {
+    const item = allHw.find(h => h.model === selectedHwModel);
+    if (item) {
+      $('hwContent').innerHTML = buildSingleHwDetail(item);
+      return;
+    }
+  }
+
+  // กรณีที่ 2: ผู้ใช้กดปุ่มดูกลุ่มรุ่นที่รองรับ หรือ ไม่รองรับ
+  if (hwGroupView === 'sup') {
+    $('hwContent').innerHTML = `
+      <div class="section-split-header split-ok">
+        <span>🟢 รายการอุปกรณ์ที่ยังรองรับ (Supported Hardware Appliances) — ${allSupportedList.length} รุ่น</span>
+        <span style="font-size:12.5px;font-weight:600">สามารถใช้งานและอัปเกรด Firmware ได้ตามสิทธิ์</span>
+      </div>
+      ${buildHwTable(allSupportedList)}
+    `;
+    return;
+  }
+
+  if (hwGroupView === 'warn') {
+    $('hwContent').innerHTML = `
+      <div class="section-split-header split-warn">
+        <span>🟠 รายการอุปกรณ์ที่ใกล้ EOS (ผ่านวันต่อสัญญา LSED แล้ว / เหลืออายุไม่เกิน 1 ปี) — ${warnList.length} รุ่น</span>
+        <span style="font-size:12.5px;font-weight:600">ยังซัพพอร์ตอยู่แต่ต่อสัญญาเพิ่มไม่ได้ ควรเตรียมแผนเปลี่ยนเครื่อง</span>
+      </div>
+      ${buildHwTable(warnList)}
+    `;
+    return;
+  }
+
+  if (hwGroupView === 'eos') {
+    $('hwContent').innerHTML = `
+      <div class="section-split-header split-eos">
+        <span>🔴 รายการอุปกรณ์ที่ไม่รองรับแล้ว (End of Support / EOS Devices) — ${eosList.length} รุ่น</span>
+        <span style="font-size:12.5px;font-weight:600">สิ้นสุดการซัพพอร์ตถาวร ไม่รับเคลม RMA / เปิดเคส TAC ไม่ได้</span>
+      </div>
+      ${buildHwTable(eosList)}
+    `;
+    return;
+  }
+
+  // กรณีเริ่มต้น: ยังไม่ได้เลือกรุ่นจาก Dropdown และยังไม่ได้กดปุ่ม
+  $('hwContent').innerHTML = `
+    <div class="mu" style="text-align:center;padding:24px;background:var(--card2);border-radius:var(--radius-md);border:1px dashed var(--bd-strong)">
+      👆 เลือกรุ่นอุปกรณ์จาก <b>Dropdown ด้านซ้าย</b> เพื่อดูข้อมูลเฉพาะรุ่น หรือกดปุ่ม <b>"🟢 รุ่นที่รองรับ"</b> / <b>"🔴 รุ่นที่ไม่รองรับ / EOS"</b> ด้านขวาเพื่อแสดงตารางรายการอุปกรณ์
+    </div>
+  `;
+}
+
+function buildSwTable(items, p) {
+  if (!items.length) {
+    return `<div class="mu" style="text-align:center;padding:18px;background:var(--card2);border-radius:12px;margin-bottom:14px">ไม่มีรายการ Firmware ในหมวดหมู่นี้</div>`;
+  }
+  const rowsHtml = items.map(r => {
+    const st = evalSwStatus(r);
+    const dEoes = diffDays(r.eoes);
+    const dEos = diffDays(r.eos);
+    const bVers = versionsForBranch(p, r.branch);
+    const latestVer = bVers.length ? bVers[bVers.length - 1] : '-';
+    const cleanVers = bVers.filter(v => affecting(v, p).length === 0);
+    const bestClean = cleanVers.length ? cleanVers[cleanVers.length - 1] : null;
+
+    const eoesPillColor = dEoes < 0 ? 'background:var(--card2);color:var(--mu)' : 'background:var(--ok-soft);color:var(--ok)';
+    const eosPillColor  = dEos < 0  ? 'background:var(--cr-soft);color:var(--cr)' : (dEos <= 180 ? 'background:var(--hi-soft);color:var(--hi)' : 'background:var(--ac-soft);color:var(--ac)');
+
+    return `<tr>
+      <td>
+        <div class="branch-tag">
+          Branch ${esc(r.branch)}.x
+          ${r.extended ? '<span class="badge st-ext" title="ได้รับการขยายอายุซัพพอร์ตเพิ่ม 1 ปี (Extended Support)">✨ Extended +1 ปี</span>' : ''}
+        </div>
+        <div class="date-sub">${bVers.length ? `รุ่นล่าสุดในฐานข้อมูล: <b>${esc(latestVer)}</b> (${bVers.length} รุ่นย่อย)` : 'ไม่มีข้อมูลรุ่นย่อยใน CVE Cache (7.0+)'}</div>
+      </td>
+      <td>${st.badge}</td>
+      <td>
+        <div class="date-main">${esc(formatThaiDate(r.ga))}</div>
+        <span class="date-sub">ISO: ${esc(r.ga)}</span>
+      </td>
+      <td>
+        <div class="date-main">${esc(formatThaiDate(r.eoes))}</div>
+        <span class="date-sub">ISO: ${esc(r.eoes)}</span>
+        <span class="remain-pill" style="${eoesPillColor}">${esc(formatRemaining(dEoes))}</span>
+      </td>
+      <td>
+        <div class="date-main">${esc(formatThaiDate(r.eos))}</div>
+        <span class="date-sub">ISO: ${esc(r.eos)}</span>
+        <span class="remain-pill" style="${eosPillColor}">${esc(formatRemaining(dEos))}</span>
+      </td>
+      <td style="font-size:13.5px;max-width:300px">
+        <div>${esc(r.note)}</div>
+        ${bestClean ? `<div style="margin-top:4px;font-size:12.5px;color:var(--ok);font-weight:600">✅ รุ่นปลอดภัยล่าสุด (0 CVE): ${esc(bestClean)}</div>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `<div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Firmware Branch</th>
+          <th>สถานะปัจจุบัน (Status)</th>
+          <th>วันเปิดตัว (GA Date)</th>
+          <th>สิ้นสุดวิศวกรรม (EOES / EOL)</th>
+          <th>สิ้นสุดซัพพอร์ตทั้งหมด (EOS)</th>
+          <th>หมายเหตุ &amp; คำแนะนำ</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  </div>`;
+}
+
+function renderSoftware() {
+  const allSw = ((LDB.software || {})[prod] || []);
+  const activeSw = allSw.filter(r => evalSwStatus(r).group === 'active');
+  const eosSw = allSw.filter(r => evalSwStatus(r).group === 'eos');
+
+  $('swTitle').textContent = `💿 สถานะ Firmware Branches (${PRODUCTS[prod].name})`;
+
+  if (swMode === 'active') {
+    $('swContent').innerHTML = `
+      <div class="section-split-header split-ok">
+        <span>🟢 Firmware Branch ที่ยังได้รับการสนับสนุน (Active / Supported Branches) — ${activeSw.length} สาย</span>
+      </div>
+      ${buildSwTable(activeSw, prod)}
+    `;
+  } else if (swMode === 'eos') {
+    $('swContent').innerHTML = `
+      <div class="section-split-header split-eos">
+        <span>🔴 Firmware Branch ที่สิ้นสุดการสนับสนุนแล้ว (End of Support Branches) — ${eosSw.length} สาย</span>
+      </div>
+      ${buildSwTable(eosSw, prod)}
+    `;
+  } else {
+    $('swContent').innerHTML = `
+      <div class="section-split-header split-ok">
+        <span>🟢 1. Firmware Branch ที่ยังได้รับการสนับสนุน (Supported Firmware Branches) — ${activeSw.length} สาย</span>
+        <span style="font-size:12.5px;font-weight:600">แนะนำให้ใช้งานบน Branch เหล่านี้</span>
+      </div>
+      ${buildSwTable(activeSw, prod)}
+      <div class="section-split-header split-eos">
+        <span>🔴 2. Firmware Branch ที่สิ้นสุดการสนับสนุนแล้ว (End of Support / EOS Firmware) — ${eosSw.length} สาย</span>
+        <span style="font-size:12.5px;font-weight:600">ไม่มีการออกแพตช์แก้ช่องโหว่ CVE ใหม่อีกต่อไป ต้อง Upgrade ข้าม Branch</span>
+      </div>
+      ${buildSwTable(eosSw, prod)}
+    `;
+  }
+}
+
+function renderAll(p) {
+  prod = p;
+  selectedHwModel = '';
+  hwGroupView = '';
+  document.querySelectorAll('#prodTabs .tab').forEach(t => t.classList.toggle('on', t.dataset.p === p));
+  populateHwDropdown();
+  renderHardware();
+  renderSoftware();
+}
+
+function showLcGen() {
+  const nowIso = new Date().toISOString().slice(0, 10);
+  const genText = LDB.generated ? `อัปเดตฐานข้อมูล EOL/EOS ล่าสุด: ${LDB.generated}` : 'ฐานข้อมูลเริ่มต้น';
+  $('lcGenInfo').textContent = `${genText} · เทียบสถานะกับวันที่ปัจจุบัน: ${formatThaiDate(nowIso)}`;
+}
+
+// Hardware Dropdown & Buttons listeners
+$('hwSelect').onchange = e => {
+  selectedHwModel = e.target.value;
+  if (selectedHwModel) hwGroupView = '';
+  renderHardware();
+};
+
+$('btnShowSup').onclick = () => {
+  selectedHwModel = '';
+  $('hwSelect').value = '';
+  hwGroupView = hwGroupView === 'sup' ? '' : 'sup';
+  renderHardware();
+};
+
+$('btnShowWarn').onclick = () => {
+  selectedHwModel = '';
+  $('hwSelect').value = '';
+  hwGroupView = hwGroupView === 'warn' ? '' : 'warn';
+  renderHardware();
+};
+
+$('btnShowUnsup').onclick = () => {
+  selectedHwModel = '';
+  $('hwSelect').value = '';
+  hwGroupView = hwGroupView === 'eos' ? '' : 'eos';
+  renderHardware();
+};
+
+$('btnClearHw').onclick = () => {
+  selectedHwModel = '';
+  hwGroupView = '';
+  $('hwSelect').value = '';
+  renderHardware();
+};
+
+// Software Filter listeners
+document.querySelectorAll('#swFilter .fpill').forEach(btn => {
+  btn.onclick = () => {
+    swMode = btn.dataset.sf;
+    document.querySelectorAll('#swFilter .fpill').forEach(b => b.classList.toggle('on', b === btn));
+    renderSoftware();
+  };
+});
+
+// -------------------------------------------------------------------------
+// Dedicated Lifecycle Update & Stop System (/api/update-lifecycle)
+// Completely independent from index.html CVE update button
+// -------------------------------------------------------------------------
+let lcPollTimer = null;
+
+async function checkLcServerStatus() {
+  if (location.protocol === 'file:') return;
+  try {
+    const res = await fetch('api/status-lifecycle');
+    const s = await res.json();
+    if (s.running) {
+      $('updLc').disabled = true;
+      $('stopLc').disabled = false;
+      $('updmsg').textContent = '⏳ กำลังอัปเดตข้อมูล EOL / EOS ของ Firmware และอุปกรณ์...\n' + (s.log || '');
+      if (!lcPollTimer) lcPollTimer = setInterval(pollLcStatus, 1200);
+    }
+  } catch(e) {}
+}
+
+async function pollLcStatus() {
+  try {
+    const res = await fetch('api/status-lifecycle');
+    const s = await res.json();
+    if (s.running) {
+      $('updmsg').textContent = '⏳ กำลังอัปเดตข้อมูล EOL / EOS...\n' + (s.log || '');
+    } else {
+      clearInterval(lcPollTimer);
+      lcPollTimer = null;
+      $('updLc').disabled = false;
+      $('stopLc').disabled = true;
+
+      if (s.exitCode === 0) {
+        await new Promise((resolve, reject) => {
+          const sc = document.createElement('script');
+          sc.src = 'lifecycle-data.js?t=' + Date.now();
+          sc.onload = resolve;
+          sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+        LDB = window.LIFECYCLE_DB || {};
+        showLcGen();
+        renderAll(prod);
+        $('updmsg').textContent = '✅ อัปเดตฐานข้อมูล EOL / EOS ของ Firmware และอุปกรณ์เสร็จสมบูรณ์แล้ว!';
+      } else {
+        $('updmsg').textContent = 'การอัปเดตข้อมูล EOL/EOS สิ้นสุด: ' + (s.log || 'เสร็จสิ้น');
+      }
+    }
+  } catch(e) {
+    clearInterval(lcPollTimer);
+    lcPollTimer = null;
+    $('updLc').disabled = false;
+    $('stopLc').disabled = true;
+  }
+}
+
+$('updLc').onclick = async () => {
+  const btn = $('updLc'), stopBtn = $('stopLc'), msg = $('updmsg');
+  if (location.protocol === 'file:') {
+    msg.textContent = '💡 ปุ่มอัปเดต EOL/EOS ใช้งานได้เมื่อเปิดผ่าน start.bat (หรือ server.ps1) · ขณะนี้กำลังแสดงข้อมูลจาก lifecycle-data.js ในเครื่อง';
+    return;
+  }
+  btn.disabled = true;
+  stopBtn.disabled = false;
+  msg.textContent = '🚀 กำลังดึงข้อมูล EOL / EOS ล่าสุดจาก endoflife.date API และซิงค์ฐานข้อมูลอุปกรณ์...';
+
+  try {
+    const startRes = await fetch('api/update-lifecycle', { method: 'POST' });
+    const startData = await startRes.json();
+    if (startData.started || startData.message) {
+      if (!lcPollTimer) lcPollTimer = setInterval(pollLcStatus, 1200);
+    }
+  } catch(e) {
+    msg.textContent = '❌ ไม่สามารถเชื่อมต่อ Local Server: ' + e;
+    btn.disabled = false;
+    stopBtn.disabled = true;
+  }
+};
+
+$('stopLc').onclick = async () => {
+  $('stopLc').disabled = true;
+  $('updmsg').textContent = '⏹ กำลังส่งคำสั่งหยุดการอัปเดต EOL/EOS...';
+  try {
+    await fetch('api/stop-lifecycle', { method: 'POST' });
+  } catch(e) {
+    $('updmsg').textContent = 'เกิดข้อผิดพลาดในการหยุด: ' + e;
+  }
+};
+
+// Init Tabs & Render
+$('prodTabs').innerHTML = Object.keys(PRODUCTS).map(p => `<button class="tab" data-p="${p}">${PRODUCTS[p].name}</button>`).join('');
+document.querySelectorAll('#prodTabs .tab').forEach(t => t.onclick = () => renderAll(t.dataset.p));
+
+showLcGen();
+renderAll('fortigate');
+checkLcServerStatus();
+</script>
+</body>
+</html>

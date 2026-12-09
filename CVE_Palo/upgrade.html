@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Palo Alto Networks - Upgrade Path & Procedure Guide (Standalone / HA)</title>
+  <style>
+    /* ========================================================
+       Palo Alto Networks Corporate Clean Light Palette & Global Styles
+       ======================================================== */
+    :root {
+      --bg-base: #F1F5F9;
+      --bg-surface: #FFFFFF;
+      --bg-card: #F8FAFC;
+      --bg-card-hover: #F1F5F9;
+      --border-color: #E2E8F0;
+      --border-highlight: #CBD5E1;
+      
+      --palo-orange: #FA582D;
+      --palo-orange-hover: #E0461B;
+      --palo-orange-glow: rgba(250, 88, 45, 0.22);
+      --palo-orange-subtle: #FFF4F0;
+      
+      --palo-cyan: #0284C7;
+      --palo-cyan-glow: rgba(2, 132, 199, 0.2);
+      --palo-blue: #0369A1;
+      
+      --palo-green: #059669;
+      --palo-green-bg: #ECFDF5;
+      --palo-green-border: #6EE7B7;
+      
+      --text-main: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --text-dim: #94A3B8;
+
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-stack);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--palo-orange);
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+    }
+
+    /* Header & Navbar */
+    header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    .brand-palo {
+      color: #0F172A;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-alto {
+      color: var(--palo-orange);
+      font-weight: 900;
+    }
+
+    .brand-sub {
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      background: #F8FAFC;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--palo-orange);
+    }
+
+    /* Top Page Switcher Pills */
+    .page-nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: var(--text-secondary);
+    }
+    .nav-pill:hover {
+      background: #EFF6FF;
+      color: #0369A1;
+      border-color: #7DD3FC;
+    }
+    .nav-pill.active {
+      background: linear-gradient(135deg, #FA582D 0%, #E0461B 100%);
+      color: #FFFFFF;
+      border-color: #E0461B;
+      box-shadow: 0 2px 10px var(--palo-orange-glow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn-orange {
+      background: linear-gradient(135deg, #FA582D 0%, #E0461B 100%);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(250, 88, 45, 0.28);
+      border: 1px solid #E0461B;
+    }
+    .btn-orange:hover {
+      background: linear-gradient(135deg, #FF6B42 0%, #FA582D 100%);
+      box-shadow: 0 4px 14px var(--palo-orange-glow);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Banner */
+    .upgrade-hero {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      padding: 24px 0 20px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .hero-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .hero-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.4;
+    }
+    .hero-sub {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      line-height: 1.65;
+    }
+
+    main {
+      flex: 1;
+      padding: 24px 0 48px 0;
+    }
+
+    /* Product Tabs */
+    .tabs-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid #E2E8F0;
+      margin-bottom: 22px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+    .tab-btn.active {
+      color: var(--text-main);
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #FA582D 0%, #0284C7 100%);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .form-select, .form-input {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-select:focus, .form-input:focus {
+      border-color: var(--palo-orange);
+      box-shadow: 0 0 0 3px var(--palo-orange-glow);
+    }
+
+    .branch-chip {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .branch-chip:hover {
+      background: #EFF6FF;
+      color: #0369A1;
+      border-color: #7DD3FC;
+    }
+
+    /* Upgrade Planner Card */
+    .upgrade-window-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--palo-cyan);
+      border-radius: 10px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+    .upgrade-win-header {
+      background: #F8FAFC;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .upgrade-win-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .upgrade-win-body {
+      padding: 22px;
+    }
+    .upgrade-selector-bar {
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: end;
+    }
+    @media (max-width: 820px) {
+      .upgrade-selector-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+    .upgrade-arrow-sep {
+      font-size: 24px;
+      color: var(--palo-orange);
+      font-weight: 900;
+      padding-bottom: 8px;
+      text-align: center;
+      user-select: none;
+    }
+    .upgrade-summary-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 900px) {
+      .upgrade-summary-pills {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 520px) {
+      .upgrade-summary-pills {
+        grid-template-columns: 1fr;
+      }
+    }
+    .upg-stat-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .upg-stat-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .upg-stat-val {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: Consolas, monospace;
+      line-height: 1.45;
+    }
+
+    /* Visual Path Steps Flow */
+    .path-flow-container {
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .path-flow-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--palo-blue);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .path-steps-track {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .path-node {
+      flex: 1;
+      min-width: 230px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .path-node.start-node {
+      border-left: 4px solid #D97706;
+      background: #FFFBEB;
+      border-color: #FCD34D;
+    }
+    .path-node.hop-node {
+      border-left: 4px solid var(--palo-cyan);
+      background: #F0F9FF;
+      border-color: #BAE6FD;
+    }
+    .path-node.target-node {
+      border-left: 4px solid var(--palo-green);
+      background: #ECFDF5;
+      border-color: #6EE7B7;
+    }
+    .path-node-badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 4px;
+      width: fit-content;
+      letter-spacing: 0.3px;
+    }
+    .path-node.start-node .path-node-badge {
+      background: #FEF3C7;
+      color: #B45309;
+      border: 1px solid #F59E0B;
+    }
+    .path-node.hop-node .path-node-badge {
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #7DD3FC;
+    }
+    .path-node.target-node .path-node-badge {
+      background: #D1FAE5;
+      color: #047857;
+      border: 1px solid #34D399;
+    }
+    .path-node-ver {
+      font-size: 19px;
+      font-weight: 900;
+      font-family: Consolas, monospace;
+      color: var(--text-main);
+    }
+    .path-node-detail {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+    .path-node-action {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 12px;
+      font-family: Consolas, monospace;
+      color: #0369A1;
+      line-height: 1.65;
+    }
+    .path-arrow-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--palo-orange);
+      font-size: 22px;
+      font-weight: 900;
+      padding: 0 2px;
+    }
+
+    /* Mode Sub-tabs */
+    .upg-mode-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 14px;
+    }
+    .upg-mode-btn {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      color: var(--text-secondary);
+      padding: 10px 16px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .upg-mode-btn:hover {
+      background: #EFF6FF;
+      color: #0369A1;
+      border-color: #7DD3FC;
+    }
+    .upg-mode-btn.active {
+      background: linear-gradient(135deg, #FA582D 0%, #E0461B 100%);
+      border-color: #E0461B;
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px var(--palo-orange-glow);
+    }
+
+    .upg-guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .upg-guide-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .upg-phase-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.03);
+    }
+    .upg-phase-card.full-width {
+      grid-column: 1 / -1;
+    }
+    .upg-phase-header {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .upg-step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .upg-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .upg-step-num {
+      background: #E0F2FE;
+      border: 1px solid #7DD3FC;
+      color: #0369A1;
+      font-size: 11.5px;
+      font-weight: 800;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      font-family: Consolas, monospace;
+      flex-shrink: 0;
+    }
+    .upg-step-num.orange {
+      background: #FFEDD5;
+      border-color: #FDBA74;
+      color: #C2410C;
+    }
+    .upg-step-num.green {
+      background: #D1FAE5;
+      border-color: #6EE7B7;
+      color: #047857;
+    }
+    .code-inline {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      color: #0369A1;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .upg-alert-banner {
+      background: #FFF7ED;
+      border: 1px solid #FDBA74;
+      border-left: 5px solid var(--palo-orange);
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-size: 13.5px;
+      color: #9A3412;
+      margin-bottom: 18px;
+      line-height: 1.7;
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .matrix-table th {
+      background: #F1F5F9;
+      color: var(--text-main);
+      padding: 12px 14px;
+      text-align: left;
+      border: 1px solid var(--border-color);
+      font-weight: 800;
+    }
+    .matrix-table td {
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      vertical-align: middle;
+      line-height: 1.6;
+    }
+    .matrix-table tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+    .matrix-table tr.highlight-row td {
+      background: #FFF7ED;
+      border-color: #FDBA74;
+    }
+
+    .modal-pre {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #0F172A;
+      line-height: 1.75;
+    }
+
+    footer {
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-color);
+      padding: 20px 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header & Navigation -->
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo-section">
+        <div class="brand-logo-wrap">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="6" fill="#142132"/>
+            <path d="M7 11L16 6L25 11V21L16 26L7 21V11Z" stroke="#00C0F3" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16 6V26" stroke="#FA582D" stroke-width="2"/>
+            <path d="M7 11L25 21" stroke="#00C0F3" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <path d="M25 11L7 21" stroke="#FA582D" stroke-width="1.5"/>
+            <circle cx="16" cy="16" r="3" fill="#FA582D"/>
+          </svg>
+          <span class="brand-palo">palo</span><span class="brand-alto">alto</span>
+        </div>
+        <span class="brand-sub">UPGRADE PATH &amp; STEP GUIDE</span>
+      </a>
+
+      <!-- Page Navigation Switcher -->
+      <div class="page-nav-pills">
+        <a href="index.html" class="nav-pill" id="linkBackCve">
+          <span>🛡️ หน้าตรวจสอบช่องโหว่ CVE Advisory</span>
+        </a>
+        <a href="upgrade.html" class="nav-pill active">
+          <span>🚀 หน้าวางแผน Upgrade Path &amp; ขั้นตอน (Standalone / HA)</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="upgrade-hero">
+    <div class="container hero-flex">
+      <div>
+        <div class="hero-title">
+          <span>🚀</span>
+          <span>ระบบคำนวณลำดับการอัปเกรด (Upgrade Path) และขั้นตอนปฏิบัติการ (Standalone &amp; HA)</span>
+        </div>
+        <div class="hero-sub">
+          วางแผนเส้นทางอัปเกรดจากเวอร์ชันต้นทางไปยังเวอร์ชันปลายทาง พร้อมขั้นตอนการดาวน์โหลด Base Image (.0), วิธีทำแบบเครื่องเดียว (Standalone) และแบบคู่ High Availability (HA)
+        </div>
+      </div>
+      <div>
+        <a href="index.html" id="btnCheckTargetCve" class="btn" style="background:#E0F2FE;color:#0369A1;border:1px solid #7DD3FC;">
+          <span>🔍 กลับไปตรวจสอบ CVE ของเวอร์ชันนี้</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- Product Tabs (PAN-OS, Panorama, GlobalProtect) -->
+    <div class="tabs-wrapper">
+      <button class="tab-btn active" id="tab-panos" onclick="switchProduct('panos')">
+        <span>🔥 PAN-OS (Next-Gen Firewall)</span>
+      </button>
+      <button class="tab-btn" id="tab-panorama" onclick="switchProduct('panorama')">
+        <span>🌐 Panorama Management</span>
+      </button>
+      <button class="tab-btn" id="tab-globalprotect" onclick="switchProduct('globalprotect')">
+        <span>🛡️ GlobalProtect Client</span>
+      </button>
+    </div>
+
+    <!-- Dedicated Upgrade Planner Card -->
+    <div class="upgrade-window-card">
+      <div class="upgrade-win-header">
+        <div class="upgrade-win-title">
+          <span style="font-size:20px;">🧭</span>
+          <span>เลือกเวอร์ชันต้นทาง (Source) ➔ เวอร์ชันปลายทาง (Target) เพื่อคำนวณ Upgrade Step</span>
+        </div>
+        <div style="font-size:12.5px;color:#0369A1;font-weight:700;">
+          อ้างอิงลำดับ Feature Release มาตรฐานของ Palo Alto Networks
+        </div>
+      </div>
+
+      <div class="upgrade-win-body">
+        <!-- Source -> Target Selector Bar -->
+        <div class="upgrade-selector-bar">
+          <div>
+            <label class="field-label" for="upgSourceSelect">1. เวอร์ชันต้นทางปัจจุบัน (Source Version):</label>
+            <div style="display:flex;gap:8px;">
+              <select id="upgSourceSelect" class="form-select" onchange="onUpgSourceChange(this.value)"></select>
+              <input type="text" id="upgSourceInput" class="form-input" style="max-width:165px;" placeholder="พิมพ์เอง เช่น 10.1.6" onchange="onUpgSourceChange(this.value)" onkeydown="if(event.key==='Enter') onUpgSourceChange(this.value)">
+            </div>
+          </div>
+
+          <div class="upgrade-arrow-sep">➔</div>
+
+          <div>
+            <label class="field-label" for="upgTargetSelect">2. เวอร์ชันปลายทางที่ต้องการอัปเกรดไป (Target Version):</label>
+            <div style="display:flex;gap:8px;">
+              <select id="upgTargetSelect" class="form-select" onchange="onUpgTargetChange(this.value)"></select>
+              <input type="text" id="upgTargetInput" class="form-input" style="max-width:165px;" placeholder="พิมพ์เอง เช่น 11.1.16-h5" onchange="onUpgTargetChange(this.value)" onkeydown="if(event.key==='Enter') onUpgTargetChange(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Target Preset Chips -->
+        <div id="upgQuickPresets" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;"></div>
+
+        <!-- Dynamic Path Calculation & Step Guide Content -->
+        <div id="upgradePlannerDynamicContent"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>Palo Alto Networks Upgrade Path &amp; Procedure Guide (Standalone / High Availability)</p>
+      <p style="margin-top:4px;">แหล่งข้อมูล: Palo Alto Networks Official PAN-OS &amp; Panorama Upgrade Documentation</p>
+    </div>
+  </footer>
+
+  <!-- Include Local Database -->
+  <script src="data.js"></script>
+
+  <!-- Upgrade Page Logic -->
+  <script>
+    let currentProduct = 'panos';
+    let upgSourceVer = '';
+    let upgTargetVer = '';
+    let upgActiveModeTab = 'standalone'; // 'standalone' | 'ha' | 'matrix' | 'cli'
+
+    const norm = (x) => Array.isArray(x) ? x : (x !== null && x !== undefined && x !== '' ? [x] : []);
+    const THAI_MONTHS_SHORT = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    function formatShortDate(isoDateStr) {
+      if (!isoDateStr) return '';
+      const parts = String(isoDateStr).split('-');
+      if (parts.length < 3) return isoDateStr;
+      const y = parts[0];
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      const sMonth = THAI_MONTHS_SHORT[m] || parts[1];
+      return `${d} ${sMonth} ${y}`;
+    }
+
+    function cleanVer(v) {
+      if (!v) return '';
+      return String(v).replace(/^(PAN-OS|Panorama|GlobalProtect\s*(UWP)?\s*(App)?)\s*/i, '').trim();
+    }
+
+    function parseVerObj(s) {
+      const clean = cleanVer(s);
+      const parts = clean.split(/[-.]/);
+      const m1 = parseInt((parts[0] || '0').replace(/\D/g, ''), 10) || 0;
+      const m2 = parseInt((parts[1] || '0').replace(/\D/g, ''), 10) || 0;
+      const m3 = parseInt((parts[2] || '0').replace(/\D/g, ''), 10) || 0;
+      const hMatch = clean.match(/-[hc](\d+)/i);
+      const h = hMatch ? parseInt(hMatch[1], 10) : 0;
+      return { m1, m2, m3, h, base: `${m1}.${m2}.${m3}`, branch: `${m1}.${m2}` };
+    }
+
+    function compareVersions(v1, v2) {
+      if (!v1 || !v2) return 0;
+      const p1 = parseVerObj(v1);
+      const p2 = parseVerObj(v2);
+      if (p1.m1 !== p2.m1) return p1.m1 - p2.m1;
+      if (p1.m2 !== p2.m2) return p1.m2 - p2.m2;
+      if (p1.m3 !== p2.m3) return p1.m3 - p2.m3;
+      return p1.h - p2.h;
+    }
+
+    function getBranch(v) {
+      if (!v) return '';
+      const parts = cleanVer(v).split('.');
+      if (parts.length >= 2) return `${parts[0]}.${parts[1]}`;
+      return parts[0] || '';
+    }
+
+    function isVersionAffected(adv, targetVer) {
+      if (!targetVer || !adv) return false;
+      const cleanTarget = cleanVer(targetVer);
+      const targetObj = parseVerObj(cleanTarget);
+      const targetBranch = targetObj.branch;
+
+      const affList = norm(adv.affList);
+      if (affList.length > 0) {
+        for (const item of affList) {
+          if (cleanVer(item).toLowerCase() === cleanTarget.toLowerCase()) return true;
+        }
+      }
+
+      const ranges = norm(adv.ranges);
+      if (ranges.length > 0) {
+        for (const r of ranges) {
+          if (!r) continue;
+          const rVer = cleanVer(r.version || '');
+          const rBranch = getBranch(rVer);
+          if (rBranch && rBranch !== targetBranch && /^\d+\.\d+/.test(rVer)) continue;
+
+          const affStr = String(r.affected || '').trim();
+          if (!affStr || affStr.toLowerCase() === 'none') continue;
+          if (affStr.toLowerCase() === 'all' && rBranch === targetBranch) return true;
+
+          const ltMatches = [...affStr.matchAll(/<(=?)\s*(\d+\.\d+\.\d+(?:-[hc]\d+)?)/g)];
+          if (ltMatches.length > 0) {
+            const samePatchClause = ltMatches.find(m => parseVerObj(m[2]).base === targetObj.base);
+            if (samePatchClause) {
+              const isLte = samePatchClause[1] === '=';
+              const cmp = compareVersions(cleanTarget, samePatchClause[2]);
+              if (isLte ? cmp <= 0 : cmp < 0) return true;
+            } else {
+              const branchBounds = ltMatches
+                .filter(m => parseVerObj(m[2]).branch === targetBranch)
+                .sort((a, b) => compareVersions(b[2], a[2]));
+              if (branchBounds.length > 0) {
+                const top = branchBounds[0];
+                const isLte = top[1] === '=';
+                const cmp = compareVersions(cleanTarget, top[2]);
+                if (isLte ? cmp <= 0 : cmp < 0) return true;
+              }
+            }
+          }
+        }
+      }
+
+      const fixes = norm(adv.fixes);
+      if (fixes.length > 0) {
+        const branchFixes = fixes.filter(f => getBranch(f) === targetBranch);
+        if (branchFixes.length > 0) {
+          const samePatchFix = branchFixes.find(f => parseVerObj(f).base === targetObj.base);
+          if (samePatchFix) {
+            if (compareVersions(cleanTarget, samePatchFix) < 0) return true;
+          } else {
+            const sortedFixes = branchFixes.slice().sort((a, b) => compareVersions(b, a));
+            if (compareVersions(cleanTarget, sortedFixes[0]) < 0) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function getProductAdvisories(prodKey) {
+      return norm((window.CVE_DATA || {})[prodKey || currentProduct]);
+    }
+
+    function getProductVersions(prodKey) {
+      const vObj = (window.CVE_DATA || {}).versions || {};
+      return norm(vObj[prodKey || currentProduct]);
+    }
+
+    const PANOS_OFFICIAL_BRANCH_ORDER = [
+      '8.1', '9.0', '9.1', '10.0', '10.1', '10.2', '11.0', '11.1', '11.2', '12.1', '12.2'
+    ];
+
+    const FALLBACK_SAFE_MAINTENANCE = {
+      '8.1': '8.1.26',
+      '9.0': '9.0.17-h5',
+      '9.1': '9.1.19',
+      '10.0': '10.0.12-h6',
+      '10.1': '10.1.14-h8',
+      '10.2': '10.2.18-h14',
+      '11.0': '11.0.6-h1',
+      '11.1': '11.1.16-h5',
+      '11.2': '11.2.16-h2',
+      '12.1': '12.1.10-h4',
+      '12.2': '12.2.4-h2'
+    };
+
+    function getBestSafeVersionForBranch(prodKey, branch) {
+      const vList = getProductVersions(prodKey);
+      const advList = getProductAdvisories(prodKey);
+      const branchVers = vList.filter(v => getBranch(v) === branch);
+      for (const cand of branchVers) {
+        if (advList.filter(a => isVersionAffected(a, cand)).length === 0) {
+          return cand;
+        }
+      }
+      if (branchVers.length > 0) return branchVers[0];
+      return FALLBACK_SAFE_MAINTENANCE[branch] || `${branch}.1`;
+    }
+
+    function getAllOrderedBranches(prodKey) {
+      const vList = getProductVersions(prodKey);
+      const set = new Set(prodKey === 'globalprotect' ? [] : PANOS_OFFICIAL_BRANCH_ORDER);
+      vList.forEach(v => {
+        const b = getBranch(v);
+        if (b) set.add(b);
+      });
+      return Array.from(set).sort((a, b) => compareVersions(a + '.0', b + '.0'));
+    }
+
+    function initUpgradeApp() {
+      if (!window.CVE_DATA) {
+        window.CVE_DATA = { panos: [], panorama: [], globalprotect: [], versions: { panos: [], panorama: [], globalprotect: [] }, dates: {} };
+      }
+
+      // Check URL query parameters (?product=panos&src=11.1.2&dst=11.1.16-h5&mode=ha)
+      const params = new URLSearchParams(window.location.search);
+      const qProd = params.get('product');
+      const qSrc = params.get('src');
+      const qDst = params.get('dst');
+      const qMode = params.get('mode');
+
+      if (qProd && ['panos', 'panorama', 'globalprotect'].includes(qProd)) {
+        currentProduct = qProd;
+      }
+      if (qMode && ['standalone', 'ha', 'matrix', 'cli'].includes(qMode)) {
+        upgActiveModeTab = qMode;
+      }
+
+      switchProduct(currentProduct, qSrc, qDst);
+    }
+
+    function switchProduct(prodKey, explicitSrc, explicitDst) {
+      currentProduct = prodKey;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      const activeTab = document.getElementById(`tab-${prodKey}`);
+      if (activeTab) activeTab.classList.add('active');
+
+      const vList = getProductVersions(prodKey);
+      const advList = getProductAdvisories(prodKey);
+
+      const defaultSrcMap = {
+        panos: '11.1.2',
+        panorama: '11.1.2',
+        globalprotect: '6.2.1'
+      };
+      const srcVer = explicitSrc || defaultSrcMap[prodKey] || vList[0] || '10.2.4';
+      const curBranch = getBranch(srcVer);
+
+      // Compute recommended safe versions for srcVer
+      const sameBranchVers = vList.filter(v => getBranch(v) === curBranch);
+      let safestSame = null;
+      for (const cand of sameBranchVers) {
+        if (compareVersions(cand, srcVer) > 0 && advList.filter(a => isVersionAffected(a, cand)).length === 0) {
+          safestSame = cand;
+          break;
+        }
+      }
+      if (!safestSame && sameBranchVers.length > 0 && compareVersions(sameBranchVers[0], srcVer) > 0) {
+        safestSame = sameBranchVers[0];
+      }
+
+      const allBranches = getAllOrderedBranches(prodKey);
+      const nextBranches = allBranches.filter(b => compareVersions(b + '.0', curBranch + '.0') > 0);
+      let safestNext = null;
+      if (nextBranches.length > 0) {
+        safestNext = getBestSafeVersionForBranch(prodKey, nextBranches[0]);
+      }
+      let safestLatest = null;
+      if (nextBranches.length > 1) {
+        safestLatest = getBestSafeVersionForBranch(prodKey, nextBranches[nextBranches.length - 1]);
+      }
+
+      upgSourceVer = cleanVer(srcVer);
+      upgTargetVer = cleanVer(explicitDst || safestSame || safestNext || safestLatest || vList[0] || '11.1.16-h5');
+      if (upgTargetVer === upgSourceVer && safestNext) {
+        upgTargetVer = safestNext;
+      }
+
+      // Populate dropdowns
+      const srcSel = document.getElementById('upgSourceSelect');
+      const dstSel = document.getElementById('upgTargetSelect');
+      srcSel.innerHTML = '';
+      dstSel.innerHTML = '';
+
+      const extraStarters = prodKey === 'globalprotect'
+        ? ['6.0.1', '6.1.0', '6.2.0']
+        : ['9.1.14', '10.0.10', '10.1.6', '10.1.12', '10.2.4', '11.0.2', '11.0.4', '11.1.2'];
+      const combinedVers = [...new Set([...vList, ...extraStarters, upgSourceVer, upgTargetVer])].filter(Boolean).sort((a, b) => compareVersions(b, a));
+
+      const dates = (window.CVE_DATA || {}).dates || {};
+      combinedVers.forEach(v => {
+        const cveCnt = advList.filter(a => isVersionAffected(a, v)).length;
+        const dStr = dates[v] ? ` — ออกเมื่อ ${formatShortDate(dates[v])}` : '';
+        const label = `${v}${dStr} ${cveCnt > 0 ? `(${cveCnt} CVE)` : '(✔ 0 CVE - ปลอดภัย)'}`;
+
+        const opt1 = document.createElement('option');
+        opt1.value = v;
+        opt1.textContent = label;
+        srcSel.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = v;
+        opt2.textContent = label;
+        dstSel.appendChild(opt2);
+      });
+
+      srcSel.value = upgSourceVer;
+      dstSel.value = upgTargetVer;
+      document.getElementById('upgSourceInput').value = upgSourceVer;
+      document.getElementById('upgTargetInput').value = upgTargetVer;
+
+      updatePresetsAndRender();
+    }
+
+    function updatePresetsAndRender() {
+      const vList = getProductVersions(currentProduct);
+      const advList = getProductAdvisories(currentProduct);
+      const curBranch = getBranch(upgSourceVer);
+
+      const sameBranchVers = vList.filter(v => getBranch(v) === curBranch);
+      let safestSame = null;
+      for (const cand of sameBranchVers) {
+        if (compareVersions(cand, upgSourceVer) > 0 && advList.filter(a => isVersionAffected(a, cand)).length === 0) {
+          safestSame = cand;
+          break;
+        }
+      }
+      const allBranches = getAllOrderedBranches(currentProduct);
+      const nextBranches = allBranches.filter(b => compareVersions(b + '.0', curBranch + '.0') > 0);
+      const safestNext = nextBranches.length > 0 ? getBestSafeVersionForBranch(currentProduct, nextBranches[0]) : null;
+      const safestLatest = nextBranches.length > 1 ? getBestSafeVersionForBranch(currentProduct, nextBranches[nextBranches.length - 1]) : null;
+
+      const presetWrap = document.getElementById('upgQuickPresets');
+      const presets = [];
+      if (safestSame && safestSame !== upgSourceVer) {
+        presets.push({ label: `🎯 แนะนำใน Branch เดิม (${upgSourceVer} ➔ ${safestSame})`, src: upgSourceVer, dst: safestSame });
+      }
+      if (safestNext) {
+        presets.push({ label: `🚀 ข้ามไป Branch ถัดไป (${upgSourceVer} ➔ ${safestNext})`, src: upgSourceVer, dst: safestNext });
+      }
+      if (safestLatest && safestLatest !== safestNext) {
+        presets.push({ label: `🌟 ข้ามไป Branch ล่าสุด (${upgSourceVer} ➔ ${safestLatest})`, src: upgSourceVer, dst: safestLatest });
+      }
+      if (currentProduct !== 'globalprotect') {
+        const s102 = getBestSafeVersionForBranch(currentProduct, '10.2');
+        const s111 = getBestSafeVersionForBranch(currentProduct, '11.1');
+        const s112 = getBestSafeVersionForBranch(currentProduct, '11.2');
+        presets.push({ label: `📌 ตัวอย่าง 10.1 ➔ 11.1 (10.1.6 ➔ ${s111})`, src: '10.1.6', dst: s111 });
+        presets.push({ label: `📌 ตัวอย่าง 10.2 ➔ 11.1 (10.2.4 ➔ ${s111})`, src: '10.2.4', dst: s111 });
+        presets.push({ label: `📌 ตัวอย่าง 10.2 ➔ 11.2 (10.2.4 ➔ ${s112})`, src: '10.2.4', dst: s112 });
+      }
+
+      presetWrap.innerHTML = `<span style="font-size:12px;color:var(--text-muted);font-weight:700;">เลือก Path ด่วน:</span>` +
+        presets.map(p => `
+          <button class="branch-chip" onclick="setUpgradePair('${p.src}', '${p.dst}')">
+            ${p.label}
+          </button>
+        `).join('');
+
+      // Update back link with current product & version
+      const backHref = `index.html?product=${encodeURIComponent(currentProduct)}&ver=${encodeURIComponent(upgSourceVer)}`;
+      document.getElementById('linkBackCve').href = backHref;
+      document.getElementById('btnCheckTargetCve').href = backHref;
+
+      renderUpgradePlannerContent();
+    }
+
+    function onUpgSourceChange(val) {
+      const clean = cleanVer(val);
+      if (!clean) return;
+      upgSourceVer = clean;
+      const srcSel = document.getElementById('upgSourceSelect');
+      if (srcSel && Array.from(srcSel.options).some(o => o.value === clean)) srcSel.value = clean;
+      document.getElementById('upgSourceInput').value = clean;
+      updatePresetsAndRender();
+    }
+
+    function onUpgTargetChange(val) {
+      const clean = cleanVer(val);
+      if (!clean) return;
+      upgTargetVer = clean;
+      const dstSel = document.getElementById('upgTargetSelect');
+      if (dstSel && Array.from(dstSel.options).some(o => o.value === clean)) dstSel.value = clean;
+      document.getElementById('upgTargetInput').value = clean;
+      updatePresetsAndRender();
+    }
+
+    function setUpgradePair(src, dst) {
+      upgSourceVer = cleanVer(src);
+      upgTargetVer = cleanVer(dst);
+      const srcSel = document.getElementById('upgSourceSelect');
+      const dstSel = document.getElementById('upgTargetSelect');
+      if (srcSel && Array.from(srcSel.options).some(o => o.value === upgSourceVer)) srcSel.value = upgSourceVer;
+      if (dstSel && Array.from(dstSel.options).some(o => o.value === upgTargetVer)) dstSel.value = upgTargetVer;
+      document.getElementById('upgSourceInput').value = upgSourceVer;
+      document.getElementById('upgTargetInput').value = upgTargetVer;
+      updatePresetsAndRender();
+    }
+
+    function switchUpgModeTab(tabName) {
+      upgActiveModeTab = tabName;
+      renderUpgradePlannerContent();
+    }
+
+    function calculateUpgradePath(prodKey, srcVer, dstVer) {
+      const sClean = cleanVer(srcVer);
+      const dClean = cleanVer(dstVer);
+      const sBranch = getBranch(sClean);
+      const dBranch = getBranch(dClean);
+      const cmp = compareVersions(dClean, sClean);
+
+      if (cmp <= 0) {
+        return {
+          valid: false,
+          sameVersion: cmp === 0,
+          message: cmp === 0
+            ? `เวอร์ชันต้นทาง (${sClean}) และปลายทาง (${dClean}) เป็นเวอร์ชันเดียวกัน ไม่ต้องทำการ Upgrade`
+            : `เวอร์ชันปลายทาง (${dClean}) ต่ำกว่าเวอร์ชันต้นทาง (${sClean}) — การลดเวอร์ชันถือเป็นการ Downgrade (ควรใช้แผนสำรอง Config Snapshot กรณี Rollback)`
+        };
+      }
+
+      if (prodKey === 'globalprotect') {
+        return {
+          valid: true,
+          isDirect: true,
+          sameBranch: sBranch === dBranch,
+          hops: [
+            {
+              hopNum: 1,
+              branch: dBranch,
+              baseDownload: null,
+              installVer: dClean,
+              isFinal: true,
+              note: 'GlobalProtect Client สามารถอัปเกรดตรงผ่าน Portal Activation หรือติดตั้งผ่าน MSI/PKG ได้ทันที'
+            }
+          ]
+        };
+      }
+
+      if (sBranch === dBranch) {
+        return {
+          valid: true,
+          isDirect: true,
+          sameBranch: true,
+          hops: [
+            {
+              hopNum: 1,
+              branch: dBranch,
+              baseDownload: `${dBranch}.0`,
+              baseAlreadyPresent: true,
+              installVer: dClean,
+              isFinal: true,
+              note: `อัปเกรดภายใน Branch ${dBranch}.x เดียวกัน: ตรวจสอบว่ามี Base Image ${dBranch}.0 ในเครื่องแล้ว จากนั้นกด Download & Install ${dClean} แล้ว Reboot ได้ทันที (1 Hop)`
+            }
+          ]
+        };
+      }
+
+      const orderedBranches = getAllOrderedBranches(prodKey);
+      let sIdx = orderedBranches.indexOf(sBranch);
+      let dIdx = orderedBranches.indexOf(dBranch);
+
+      const branchSeq = [];
+      if (sIdx !== -1 && dIdx !== -1 && dIdx > sIdx) {
+        for (let i = sIdx + 1; i <= dIdx; i++) {
+          branchSeq.push(orderedBranches[i]);
+        }
+      } else {
+        branchSeq.push(dBranch);
+      }
+
+      const hops = branchSeq.map((b, idx) => {
+        const isLast = idx === branchSeq.length - 1;
+        const targetForThisHop = isLast ? dClean : getBestSafeVersionForBranch(prodKey, b);
+        return {
+          hopNum: idx + 1,
+          branch: b,
+          baseDownload: `${b}.0`,
+          baseAlreadyPresent: false,
+          installVer: targetForThisHop,
+          isFinal: isLast,
+          note: isLast
+            ? `เข้าสู่ Branch เป้าหมาย ${b}.x: กด Download ตัว Base Image ${b}.0 (ไม่ต้องกด Install ตัว .0) ➔ กด Download & Install ${targetForThisHop} ➔ Reboot เครื่อง`
+            : `แวะผ่าน Branch ${b}.x (ห้ามข้าม Feature Release): กด Download ตัว Base Image ${b}.0 (ไม่ต้องกด Install ตัว .0) ➔ กด Download & Install ${targetForThisHop} ➔ Reboot เครื่องและรอ Autocommit จบ`
+        };
+      });
+
+      return {
+        valid: true,
+        isDirect: hops.length === 1,
+        sameBranch: false,
+        hops
+      };
+    }
+
+    function renderUpgradePlannerContent() {
+      const container = document.getElementById('upgradePlannerDynamicContent');
+      if (!container) return;
+
+      const pathData = calculateUpgradePath(currentProduct, upgSourceVer, upgTargetVer);
+      const advList = getProductAdvisories(currentProduct);
+      const srcCveCnt = advList.filter(a => isVersionAffected(a, upgSourceVer)).length;
+      const dstCveCnt = advList.filter(a => isVersionAffected(a, upgTargetVer)).length;
+
+      if (!pathData.valid) {
+        container.innerHTML = `
+          <div class="upg-alert-banner" style="margin-bottom:0;">
+            <strong>⚠️ แจ้งเตือนการเลือกเส้นทาง Upgrade:</strong> ${pathData.message}<br>
+            <span style="color:var(--text-secondary);font-size:12.5px;">กรุณาเลือก <strong>เวอร์ชันปลายทาง (Target Version)</strong> ที่สูงกว่าเวอร์ชันต้นทาง หรือกดปุ่ม <strong>"เลือก Path ด่วน"</strong> ด้านบนเพื่อดูลำดับการอัปเกรด</span>
+          </div>
+        `;
+        return;
+      }
+
+      const dates = (window.CVE_DATA || {}).dates || {};
+      const hops = pathData.hops;
+      const totalReboots = hops.length;
+      const standaloneEstMin = currentProduct === 'globalprotect' ? '2 - 5 นาที' : `${totalReboots * 15} - ${totalReboots * 25} นาที (มี Downtime ตอน Reboot)`;
+      const haEstDowntime = currentProduct === 'globalprotect' ? 'ไม่กระทบระบบเครือข่าย' : `Zero / Minimal Downtime (< 3-5 วินาทีช่วง Failover ต่อ Hop, รวมเวลาทำทั้งคู่ ~${totalReboots * 35}-${totalReboots * 50} นาที)`;
+
+      const srcDateStr = dates[upgSourceVer] ? `📅 ออกเมื่อ: <strong>${formatShortDate(dates[upgSourceVer])}</strong><br>` : '';
+      const startNodeHtml = `
+        <div class="path-node start-node">
+          <span class="path-node-badge">จุดเริ่มต้น (Current Version)</span>
+          <div class="path-node-ver">${upgSourceVer}</div>
+          <div class="path-node-detail">
+            ${srcDateStr}Branch ปัจจุบัน: <strong>${getBranch(upgSourceVer)}.x</strong><br>
+            สถานะช่องโหว่: <strong style="color:${srcCveCnt > 0 ? '#DC2626' : '#059669'};">${srcCveCnt} CVE</strong>
+          </div>
+          <div class="path-node-action">
+            📌 เตรียม Backup Config &amp; อัปเดต Apps/Threats ล่าสุดก่อนเริ่ม
+          </div>
+        </div>
+      `;
+
+      const hopNodesHtml = hops.map(h => {
+        const hopDateStr = dates[h.installVer] ? `<div style="font-size:12px;color:#0369A1;font-weight:700;">📅 ออกเมื่อ: ${formatShortDate(dates[h.installVer])}</div>` : '';
+        return `
+        <div class="path-arrow-connector">➔</div>
+        <div class="path-node ${h.isFinal ? 'target-node' : 'hop-node'}">
+          <span class="path-node-badge">
+            ${h.isFinal ? `🏁 ปลายทางสำเร็จ (Hop ที่ ${h.hopNum})` : `🔄 ทางผ่านบังคับ (Hop ที่ ${h.hopNum} - Branch ${h.branch}.x)`}
+          </span>
+          <div class="path-node-ver">${h.installVer}</div>
+          ${hopDateStr}
+          <div class="path-node-detail">
+            ${h.note}
+          </div>
+          <div class="path-node-action">
+            ${h.baseDownload ? `1️⃣ Download: <strong>${h.baseDownload}</strong> ${h.baseAlreadyPresent ? '(หากยังไม่มีในเครื่อง)' : '(ห้ามกด Install ตัว .0)'}<br>` : ''}
+            2️⃣ Download &amp; Install: <strong style="color:#047857;">${h.installVer}</strong><br>
+            3️⃣ สั่ง <strong>Reboot</strong> &amp; รอ Autocommit เสร็จ
+          </div>
+        </div>
+      `;
+      }).join('');
+
+      let tabContentHtml = '';
+      if (upgActiveModeTab === 'standalone') {
+        tabContentHtml = buildStandaloneGuideHtml(upgSourceVer, upgTargetVer, hops);
+      } else if (upgActiveModeTab === 'ha') {
+        tabContentHtml = buildHAGuideHtml(upgSourceVer, upgTargetVer, hops);
+      } else if (upgActiveModeTab === 'matrix') {
+        tabContentHtml = buildFullPathMatrixHtml(upgSourceVer, upgTargetVer);
+      } else if (upgActiveModeTab === 'cli') {
+        tabContentHtml = buildCLICheatSheetHtml();
+      }
+
+      container.innerHTML = `
+        <!-- Summary Metrics Row -->
+        <div class="upgrade-summary-pills">
+          <div class="upg-stat-box">
+            <div class="upg-stat-label">รูปแบบเส้นทาง (Upgrade Type)</div>
+            <div class="upg-stat-val" style="color:${pathData.sameBranch ? '#059669' : '#0284C7'};">
+              ${pathData.sameBranch ? 'อัปเกรดใน Branch เดิม' : `ข้าม Branch (${getBranch(upgSourceVer)} ➔ ${getBranch(upgTargetVer)})`}
+            </div>
+          </div>
+          <div class="upg-stat-box">
+            <div class="upg-stat-label">จำนวนครั้งที่ต้องอัปเกรด (Hops / Reboots)</div>
+            <div class="upg-stat-val" style="color:#C2410C;">
+              ${totalReboots} Hop (${totalReboots} Reboot ต่อเครื่อง)
+            </div>
+          </div>
+          <div class="upg-stat-box">
+            <div class="upg-stat-label">ผลกระทบแบบ Standalone</div>
+            <div class="upg-stat-val" style="font-size:13px;color:#B45309;font-family:var(--font-stack);">
+              ${standaloneEstMin}
+            </div>
+          </div>
+          <div class="upg-stat-box">
+            <div class="upg-stat-label">ผลกระทบแบบ HA (Active/Passive)</div>
+            <div class="upg-stat-val" style="font-size:13px;color:#047857;font-family:var(--font-stack);">
+              ${haEstDowntime}
+            </div>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Visual Upgrade Path Flow -->
+        <div class="path-flow-container">
+          <div class="path-flow-title">
+            <span>🗺️ แผนผังลำดับการอัปเกรด (Upgrade Path Flow): จาก ${upgSourceVer} ➔ ไปยัง ${upgTargetVer}</span>
+            <span style="color:#047857;font-size:12.5px;">หลังอัปเกรดเสร็จ: เหลือช่องโหว่ ${dstCveCnt} รายการ</span>
+          </div>
+          <div class="path-steps-track">
+            ${startNodeHtml}
+            ${hopNodesHtml}
+          </div>
+        </div>
+
+        <!-- Sub-navigation Tabs: Standalone vs HA vs Full Matrix vs CLI -->
+        <div class="upg-mode-tabs">
+          <button class="upg-mode-btn ${upgActiveModeTab === 'standalone' ? 'active' : ''}" onclick="switchUpgModeTab('standalone')">
+            <span>🖥️ 1. วิธี Upgrade Step แบบ Standalone (เครื่องเดียว)</span>
+          </button>
+          <button class="upg-mode-btn ${upgActiveModeTab === 'ha' ? 'active' : ''}" onclick="switchUpgModeTab('ha')">
+            <span>🔄 2. วิธี Upgrade Step แบบ HA (Active/Passive &amp; Active/Active)</span>
+          </button>
+          <button class="upg-mode-btn ${upgActiveModeTab === 'matrix' ? 'active' : ''}" onclick="switchUpgModeTab('matrix')">
+            <span>📊 3. ตารางสรุป Upgrade Path ทุกเวอร์ชัน (Full Path Matrix)</span>
+          </button>
+          <button class="upg-mode-btn ${upgActiveModeTab === 'cli' ? 'active' : ''}" onclick="switchUpgModeTab('cli')">
+            <span>⌨️ 4. รวมคำสั่ง CLI สำหรับ Upgrade &amp; HA</span>
+          </button>
+        </div>
+
+        <!-- Detailed Procedure Content -->
+        <div>
+          ${tabContentHtml}
+        </div>
+      `;
+    }
+
+    function buildStandaloneGuideHtml(srcVer, dstVer, hops) {
+      const hopStepsHtml = hops.map(h => `
+        <li class="upg-step-item">
+          <span class="upg-step-num orange">${h.hopNum}</span>
+          <div>
+            <strong>Hop ที่ ${h.hopNum} — อัปเกรดสู่เวอร์ชัน <span class="code-inline">${h.installVer}</span> (Branch ${h.branch}.x):</strong>
+            <ul style="margin-top:8px;padding-left:18px;color:var(--text-secondary);display:flex;flex-direction:column;gap:6px;line-height:1.65;">
+              <li>ไปที่เมนู <span class="code-inline">Device &gt; Software</span> กดปุ่ม <strong>Check Now</strong> ด้านล่างซ้าย</li>
+              ${h.baseDownload ? `<li>ค้นหาเวอร์ชัน Base Image <span class="code-inline">${h.baseDownload}</span> แล้วกด <strong>Download</strong> ${h.baseAlreadyPresent ? '(หากมีเครื่องหมายถูก Downloaded อยู่แล้วให้ข้ามได้)' : '<strong style="color:#B45309;">(สำคัญ: กดแค่ Download อย่างเดียว ไม่ต้องกด Install ตัว .0)</strong>'}</li>` : ''}
+              <li>ค้นหาเวอร์ชันเป้าหมายของรอบนี้คือ <span class="code-inline">${h.installVer}</span> แล้วกด <strong>Download</strong> รอจนดาวน์โหลดเสร็จสมบูรณ์</li>
+              <li>กดปุ่ม <strong>Install</strong> ที่เวอร์ชัน <span class="code-inline">${h.installVer}</span> รอจนหลอด Installation ครบ 100%</li>
+              <li>เมื่อระบบขึ้นหน้าต่างถามให้ Reboot ให้กด <strong>Yes</strong> เพื่อรีบูตอุปกรณ์ (หรือไปที่ <span class="code-inline">Device &gt; Setup &gt; Operations &gt; Reboot Device</span>)</li>
+              <li>รอเครื่องบูตกลับมาและรอให้กระบวนการ <strong>Autocommit</strong> ทำงานจนเสร็จ (เช็คใน <span class="code-inline">Task Manager</span> หรือ CLI <span class="code-inline">show jobs all</span> จนขึ้น FIN) ${!h.isFinal ? '<strong>ก่อนเริ่มทำ Hop ถัดไป</strong>' : ''}</li>
+            </ul>
+          </div>
+        </li>
+      `).join('');
+
+      return `
+        <div class="upg-alert-banner">
+          <strong>📌 ข้อควรระวังสำหรับการ Upgrade แบบ Standalone (ไฟร์วอลล์ตัวเดียว):</strong><br>
+          เนื่องจากไม่มีเครื่องสำรอง (HA) ระบบเครือข่ายจะมี <strong>Downtime ระหว่างที่เครื่อง Reboot และ Autocommit ประมาณ 15–25 นาทีต่อ 1 Hop</strong> (รวมทั้งหมด <strong>${hops.length} Hop</strong> สำหรับเส้นทาง <span class="code-inline">${srcVer} ➔ ${dstVer}</span>) กรุณาดำเนินการในช่วงเวลา Maintenance Window และสำรองไฟล์ Config ไว้ที่เครื่องคอมพิวเตอร์ก่อนเริ่มเสมอ
+        </div>
+
+        <div class="upg-guide-grid">
+          <div class="upg-phase-card">
+            <div class="upg-phase-header">
+              <span>📋 ขั้นตอนที่ 1: เตรียมความพร้อมก่อนอัปเกรด (Pre-Upgrade Checklist)</span>
+            </div>
+            <ul class="upg-step-list">
+              <li class="upg-step-item">
+                <span class="upg-step-num">1</span>
+                <div>
+                  <strong>ตรวจสอบ Panorama Compatibility (ถ้ามี):</strong> หากไฟร์วอลล์ถูกคุมด้วย Panorama <strong>ต้องอัปเกรด Panorama ให้เป็นเวอร์ชันสูงกว่าหรือเท่ากับ <span class="code-inline">${dstVer}</span> ก่อนเสมอ</strong>
+                </div>
+              </li>
+              <li class="upg-step-item">
+                <span class="upg-step-num">2</span>
+                <div>
+                  <strong>อัปเดต Dynamic Updates ล่าสุด:</strong> ไปที่ <span class="code-inline">Device &gt; Dynamic Updates</span> กด Check Now แล้ว <strong>Download &amp; Install</strong> ตัว <em>Applications and Threats</em> เวอร์ชันล่าสุดก่อนอัปเกรด PAN-OS (เป็นข้อบังคับของ Palo Alto)
+                </div>
+              </li>
+              <li class="upg-step-item">
+                <span class="upg-step-num">3</span>
+                <div>
+                  <strong>Backup Configuration &amp; Device State:</strong> ไปที่ <span class="code-inline">Device &gt; Setup &gt; Operations</span> กด:
+                  <br>• <span class="code-inline">Save named configuration snapshot</span>
+                  <br>• <span class="code-inline">Export named configuration snapshot</span> (เก็บไฟล์ XML ไว้ในเครื่องเรา)
+                  <br>• <span class="code-inline">Export device state</span> (เก็บทั้ง Config + License + Cert)
+                </div>
+              </li>
+              <li class="upg-step-item">
+                <span class="upg-step-num">4</span>
+                <div>
+                  <strong>เช็คพื้นที่ว่าง Disk Space:</strong> เปิด CLI รันคำสั่ง <span class="code-inline">show system disk-space</span> พาร์ติชัน <span class="code-inline">/opt/panrepo</span> และ <span class="code-inline">/</span> ไม่ควรเกิน 80% (หากเต็มให้เคลียร์อิมเมจเก่าใน <span class="code-inline">Device &gt; Software</span> หรือรัน <span class="code-inline">debug software disk-usage cleanup deep threshold 90</span>)
+                </div>
+              </li>
+              <li class="upg-step-item">
+                <span class="upg-step-num">5</span>
+                <div>
+                  <strong>บันทึกสถานะระบบก่อนทำ (Baseline):</strong> เก็บค่า Routing/ARP/VPN ปัจจุบันไว้เทียบหลังอัปเกรด เช่น <span class="code-inline">show routing route</span>, <span class="code-inline">show vpn flow</span>, <span class="code-inline">show interface all</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="upg-phase-card">
+            <div class="upg-phase-header">
+              <span>⚙️ ขั้นตอนที่ 2: ลำดับการกด Download &amp; Install (${srcVer} ➔ ${dstVer})</span>
+            </div>
+            <ul class="upg-step-list">
+              ${hopStepsHtml}
+            </ul>
+          </div>
+
+          <div class="upg-phase-card full-width">
+            <div class="upg-phase-header">
+              <span>✅ ขั้นตอนที่ 3: การตรวจสอบหลังอัปเกรดเสร็จสิ้น (Post-Upgrade Verification)</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+              <div class="upg-step-item">
+                <span class="upg-step-num green">✓</span>
+                <div><strong>ยืนยันเวอร์ชันและสถานะระบบ:</strong> ตรวจสอบในหน้า <span class="code-inline">Dashboard</span> หรือรัน <span class="code-inline">show system info</span> ว่า Software Version เป็น <strong style="color:#047857;">${dstVer}</strong> และ Job <span class="code-inline">Autocommit</span> สำเร็จ (Result: OK)</div>
+              </div>
+              <div class="upg-step-item">
+                <span class="upg-step-num green">✓</span>
+                <div><strong>ตรวจสอบ Interfaces &amp; Routing:</strong> เช็ค <span class="code-inline">Network &gt; Interfaces</span> ว่าพอร์ตเป็นสีเขียว (Up) และเช็คตาราง Routing / BGP / OSPF ว่ากลับมาครบถ้วน</div>
+              </div>
+              <div class="upg-step-item">
+                <span class="upg-step-num green">✓</span>
+                <div><strong>ตรวจสอบ IPSec VPN &amp; GlobalProtect:</strong> เช็ค <span class="code-inline">Network &gt; IPSec Tunnels</span> ว่าสถานะเป็นสีเขียว และทดสอบการเชื่อมต่อ GlobalProtect VPN รวมถึงการออกอินเทอร์เน็ตและดูหน้า <span class="code-inline">Monitor &gt; Logs &gt; Traffic</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildHAGuideHtml(srcVer, dstVer, hops) {
+      const haHopExecutionHtml = hops.map(h => `
+        <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid var(--palo-cyan);border-radius:8px;padding:16px 18px;margin-bottom:14px;">
+          <div style="font-size:14.5px;font-weight:800;color:#0369A1;margin-bottom:10px;">
+            🔄 รอบที่ ${h.hopNum} (Hop ${h.hopNum}/${hops.length}): อัปเกรดคู่ HA สู่เวอร์ชัน <span class="code-inline" style="color:#047857;">${h.installVer}</span> (Branch ${h.branch}.x)
+          </div>
+          <ol style="padding-left:20px;color:var(--text-secondary);font-size:13.5px;line-height:1.7;display:flex;flex-direction:column;gap:8px;">
+            <li>
+              <strong>[ทำบนทั้ง 2 เครื่อง] ดาวน์โหลดอิมเมจเตรียมไว้ก่อน:</strong> ล็อกอินเข้าทั้งเครื่อง <strong>Passive</strong> และ <strong>Active</strong> ไปที่ <span class="code-inline">Device &gt; Software</span> ➔ กด <strong>Check Now</strong> ➔
+              ${h.baseDownload ? `กด <strong>Download</strong> ตัว Base Image <span class="code-inline">${h.baseDownload}</span> (ไม่ต้องกด Install) และ ` : ''}กด <strong>Download</strong> เวอร์ชัน <span class="code-inline">${h.installVer}</span> เตรียมไว้ทั้ง 2 เครื่อง
+            </li>
+            <li>
+              <strong>[ทำที่เครื่อง Passive ก่อน] ติดตั้งและรีบูตเครื่องที่ 1 (Passive):</strong> บนเครื่องที่มีสถานะเป็น <strong style="color:#B45309;">Passive</strong> (ตัวสำรอง) ให้กด <strong>Install</strong> เวอร์ชัน <span class="code-inline">${h.installVer}</span> เมื่อครบ 100% ให้กด <strong>Reboot</strong> (ขั้นตอนนี้เครื่อง Active หลักยังรับส่ง Traffic ปกติ 100% ไม่มี Downtime)
+            </li>
+            <li>
+              <strong>[รอเครื่อง Passive พร้อม] รอ Autocommit &amp; HA Sync:</strong> รอประมาณ 15-20 นาทีจนเครื่อง Passive บูตกลับมา ➔ เช็ค <span class="code-inline">Task Manager</span> จน <strong>Autocommit</strong> ขึ้น 100% Completed และดูที่ <span class="code-inline">Dashboard &gt; High Availability</span> จนสถานะของเครื่องกลับมาเป็น <strong>Local: Passive / Peer: Active</strong> ปกติ
+            </li>
+            <li>
+              <strong>[สั่งสลับ Failover] โยน Traffic จากเครื่อง Active เดิม ไปให้เครื่องที่อัปเกรดแล้ว:</strong> ล็อกอินเข้าเครื่อง <strong>Active เดิม</strong> ไปที่เมนู <span class="code-inline">Device &gt; High Availability &gt; Operational Commands</span> ➔ กดปุ่ม <strong style="color:#C2410C;">Suspend local device for high availability</strong> (หรือใช้ CLI: <span class="code-inline">request high-availability state suspend</span>)
+              <br><span style="color:#047857;font-size:12.5px;font-weight:700;">✔ ตอนนี้เครื่องที่ 2 (ซึ่งเป็นเวอร์ชัน ${h.installVer} แล้ว) จะเปลี่ยนสถานะเป็น <strong>Active</strong> ทันทีและรับช่วงต่อ Session ทั้งหมด! ทดสอบ Ping/Traffic ว่าใช้งานได้ปกติ</span>
+            </li>
+            <li>
+              <strong>[ทำที่เครื่อง Active เดิม] ติดตั้งและรีบูตเครื่องที่ 2 (ที่ถูก Suspend อยู่):</strong> บนเครื่องแรก (สถานะตอนนี้คือ <span class="code-inline">Suspended / Non-functional</span>) ไปที่ <span class="code-inline">Device &gt; Software</span> ➔ กด <strong>Install</strong> เวอร์ชัน <span class="code-inline">${h.installVer}</span> ➔ เมื่อเสร็จให้สั่ง <strong>Reboot</strong>
+            </li>
+            <li>
+              <strong>[จบ Hop ที่ ${h.hopNum}] ตรวจสอบการเข้าคู่ HA:</strong> เมื่อเครื่องแรกบูตกลับมาและ Autocommit เสร็จ สถานะจะกลับมาเป็น <strong>Passive</strong> โดยอัตโนมัติ (หากยังขึ้น Suspended ให้กด <span class="code-inline">Make local device functional</span>) ตอนนี้ทั้ง 2 เครื่องเป็นเวอร์ชัน <strong style="color:#047857;">${h.installVer}</strong> ตรงกันแล้ว!
+              ${!h.isFinal ? '<br><strong style="color:#B45309;">⚠️ รอให้ Running Config ขึ้น Synchronized ก่อนเริ่มทำ Hop ถัดไป</strong>' : ''}
+            </li>
+          </ol>
+        </div>
+      `).join('');
+
+      return `
+        <div class="upg-alert-banner" style="background:#F0F9FF;border-color:#7DD3FC;border-left-color:var(--palo-cyan);color:#0C4A6E;">
+          <strong>🛡️ กฎเหล็กของการอัปเกรดแบบ High Availability (HA Active/Passive &amp; Active/Active):</strong><br>
+          1. <strong>ห้ามอัปเกรดเครื่องเดียวโดดข้าม 2 Feature Release รวด!</strong> เนื่องจาก PAN-OS HA รองรับการซิงค์ Session ข้ามกันได้ไม่เกิน <strong>1 Feature Release</strong> (เช่น 10.1 คู่กับ 10.2 ได้ชั่วคราว แต่ 10.1 คู่กับ 11.0 จะไม่ซิงค์กัน) ดังนั้นหากต้องข้ามหลาย Hop (${hops.length} Hop) <strong>ต้องอัปเกรดสลับทั้ง 2 เครื่องให้จบทีละ Hop ตามลำดับด้านล่าง</strong><br>
+          2. <strong>ปิด Preemptive ชั่วคราวก่อนเริ่มเสมอ</strong> เพื่อไม่ให้ไฟร์วอลล์ชิงสถานะ Active คืนเองทันทีที่บูตเสร็จขณะยังเซ็ตตัวไม่เรียบร้อย
+        </div>
+
+        <div class="upg-guide-grid">
+          <div class="upg-phase-card full-width">
+            <div class="upg-phase-header">
+              <span>📋 ขั้นตอนที่ 1: เตรียมความพร้อมก่อนทำ HA Upgrade (ทำครั้งเดียวก่อนเริ่ม Hop แรก)</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+              <div class="upg-step-item">
+                <span class="upg-step-num">1</span>
+                <div>
+                  <strong>ตรวจสอบสถานะ HA &amp; Config Sync:</strong> ดูที่หน้า <span class="code-inline">Dashboard &gt; High Availability</span> ทั้งสองเครื่องต้องขึ้นสถานะปกติ (<span class="code-inline">Active</span> / <span class="code-inline">Passive</span>) และ <span class="code-inline">Running Config: Synchronized</span> สีเขียว
+                </div>
+              </div>
+              <div class="upg-step-item">
+                <span class="upg-step-num">2</span>
+                <div>
+                  <strong>ปิด Preemptive ชั่วคราว (สำคัญมาก):</strong> ไปที่ <span class="code-inline">Device &gt; High Availability &gt; General &gt; Election Settings</span> กดแก้ไขแล้ว <strong>เอาเครื่องหมายถูกที่ช่อง <span class="code-inline">Preemptive</span> ออก</strong> จากนั้นกด <strong>Commit</strong> เพื่อให้ทั้งคู่ซิงค์การตั้งค่านี้
+                </div>
+              </div>
+              <div class="upg-step-item">
+                <span class="upg-step-num">3</span>
+                <div>
+                  <strong>Backup Config &amp; อัปเดต Dynamic Updates ทั้ง 2 เครื่อง:</strong> Export Config Snapshot / Device State ของทั้งเครื่อง Primary และ Secondary เก็บไว้ และอัปเดต <strong>Applications and Threats</strong> ใน <span class="code-inline">Device &gt; Dynamic Updates</span> ให้เป็นเวอร์ชันเดียวกันทั้งคู่
+                </div>
+              </div>
+              <div class="upg-step-item">
+                <span class="upg-step-num">4</span>
+                <div>
+                  <strong>ตรวจสอบพื้นที่ว่าง Disk ทั้ง 2 เครื่อง:</strong> รัน <span class="code-inline">show system disk-space</span> บนทั้งเครื่อง Active และ Passive เพื่อให้มั่นใจว่ามีพื้นที่เพียงพอสำหรับดาวน์โหลดอิมเมจ
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="upg-phase-card full-width">
+            <div class="upg-phase-header">
+              <span>🚀 ขั้นตอนที่ 2: ลำดับการอัปเกรดสลับคู่ HA แบบ Zero/Minimal Downtime (${srcVer} ➔ ${dstVer})</span>
+            </div>
+            ${haHopExecutionHtml}
+          </div>
+
+          <div class="upg-phase-card full-width">
+            <div class="upg-phase-header">
+              <span>✅ ขั้นตอนที่ 3: การตรวจสอบหลังอัปเกรด HA ครบทุก Hop &amp; คืนค่าสถานะหลัก</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;">
+              <div class="upg-step-item">
+                <span class="upg-step-num green">1</span>
+                <div>
+                  <strong>ตรวจสอบ Synchronization:</strong> ที่หน้า <span class="code-inline">Dashboard &gt; High Availability</span> ตรวจสอบว่าทั้ง 2 เครื่องแสดงเวอร์ชัน <strong style="color:#047857;">${dstVer}</strong> ตรงกัน และ <span class="code-inline">Running Config</span> เป็น <strong>Synchronized</strong> (หากไม่ Sync ให้กด <em>Sync to peer</em>)
+                </div>
+              </div>
+              <div class="upg-step-item">
+                <span class="upg-step-num green">2</span>
+                <div>
+                  <strong>ตรวจสอบ Session Sync:</strong> รันคำสั่ง CLI <span class="code-inline">show high-availability state-synchronization</span> เพื่อยืนยันว่าตาราง Session, IPSec SA และ ARP ซิงค์กันครบถ้วน
+                </div>
+              </div>
+              <div class="upg-step-item">
+                <span class="upg-step-num green">3</span>
+                <div>
+                  <strong>สลับ Active กลับมาเครื่องหลัก (ถ้าต้องการ) &amp; เปิด Preemptive คืน:</strong> หากต้องการให้เครื่องที่ 1 (Primary) กลับมาเป็น Active สามารถสั่ง <span class="code-inline">Suspend local device</span> ที่เครื่องที่ 2 แล้วกด <span class="code-inline">Make local device functional</span> คืน หรือติ๊กเปิด <span class="code-inline">Preemptive</span> กลับตามเดิมแล้วกด <strong>Commit</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildFullPathMatrixHtml(srcVer, dstVer) {
+      const sBranch = getBranch(srcVer);
+      const dBranch = getBranch(dstVer);
+      const s102 = getBestSafeVersionForBranch('panos', '10.2');
+      const s111 = getBestSafeVersionForBranch('panos', '11.1');
+      const s112 = getBestSafeVersionForBranch('panos', '11.2');
+      const s121 = getBestSafeVersionForBranch('panos', '12.1');
+      const s122 = getBestSafeVersionForBranch('panos', '12.2');
+
+      const rows = [
+        {
+          from: '9.1.x',
+          toBranch: '10.2.x',
+          targetRec: s102,
+          hops: '9.1.x ➔ 10.0.x ➔ 10.1.x ➔ 10.2.x (3 Hops)',
+          baseImgs: 'Download 10.0.0, 10.1.0, 10.2.0 ในแต่ละ Hop',
+          note: 'ต้องแวะติดตั้งและ Reboot ที่ 10.0 และ 10.1 ก่อนเข้าสู่ 10.2'
+        },
+        {
+          from: '10.0.x',
+          toBranch: '10.2.x',
+          targetRec: s102,
+          hops: '10.0.x ➔ 10.1.x ➔ 10.2.x (2 Hops)',
+          baseImgs: 'Download 10.1.0 ➔ Hop 1 | Download 10.2.0 ➔ Hop 2',
+          note: 'ต้องอัปเกรดผ่าน 10.1.x ก่อน 1 รอบ Reboot'
+        },
+        {
+          from: '10.1.x',
+          toBranch: '10.2.x',
+          targetRec: s102,
+          hops: `10.1.x ➔ ${s102} (1 Hop)`,
+          baseImgs: 'Download 10.2.0 (Base) + Install ' + s102,
+          note: 'ข้าม 1 Feature Release อัปเกรดได้ใน 1 Reboot'
+        },
+        {
+          from: '10.1.x',
+          toBranch: '11.1.x',
+          targetRec: s111,
+          hops: `10.1.x ➔ 10.2.x ➔ 11.0.x ➔ ${s111} (3 Hops)`,
+          baseImgs: 'Download 10.2.0, 11.0.0, 11.1.0 ในแต่ละ Hop',
+          note: 'ห้ามกระโดดข้าม 10.2 และ 11.0 เด็ดขาด'
+        },
+        {
+          from: '10.2.x',
+          toBranch: '10.2.x',
+          targetRec: s102,
+          hops: `10.2.x ➔ ${s102} (1 Hop ภายใน Branch เดิม)`,
+          baseImgs: 'ตรวจสอบ 10.2.0 ในเครื่อง + Install ' + s102,
+          note: 'กระทบระบบน้อยที่สุด แนะนำสำหรับแก้ CVE เร่งด่วน'
+        },
+        {
+          from: '10.2.x',
+          toBranch: '11.1.x',
+          targetRec: s111,
+          hops: `10.2.x ➔ 11.0.x ➔ ${s111} (2 Hops)`,
+          baseImgs: 'Hop 1: Download 11.0.0 + Install 11.0.x | Hop 2: Download 11.1.0 + Install ' + s111,
+          note: 'จาก 10.2 ไป 11.1 ต้องแวะติดตั้งและ Reboot ที่ 11.0 ก่อน 1 รอบ'
+        },
+        {
+          from: '10.2.x',
+          toBranch: '11.2.x',
+          targetRec: s112,
+          hops: `10.2.x ➔ 11.0.x ➔ 11.1.x ➔ ${s112} (3 Hops)`,
+          baseImgs: 'Download 11.0.0, 11.1.0, 11.2.0 ตามลำดับ Hop',
+          note: 'ต้องเดินตามลำดับ 10.2 ➔ 11.0 ➔ 11.1 ➔ 11.2'
+        },
+        {
+          from: '11.0.x',
+          toBranch: '11.1.x',
+          targetRec: s111,
+          hops: `11.0.x ➔ ${s111} (1 Hop)`,
+          baseImgs: 'Download 11.1.0 (Base) + Install ' + s111,
+          note: 'อัปเกรดจาก 11.0 เข้าสู่ 11.1 ได้ใน 1 Reboot'
+        },
+        {
+          from: '11.1.x',
+          toBranch: '11.1.x',
+          targetRec: s111,
+          hops: `11.1.x ➔ ${s111} (1 Hop ภายใน Branch เดิม)`,
+          baseImgs: 'ตรวจสอบ 11.1.0 ในเครื่อง + Install ' + s111,
+          note: 'อัปเกรดตรงภายใน Branch 11.1 เดียวกัน'
+        },
+        {
+          from: '11.1.x',
+          toBranch: '11.2.x',
+          targetRec: s112,
+          hops: `11.1.x ➔ ${s112} (1 Hop)`,
+          baseImgs: 'Download 11.2.0 (Base) + Install ' + s112,
+          note: 'ข้าม 1 Feature Release (11.1 ➔ 11.2)'
+        },
+        {
+          from: '11.2.x',
+          toBranch: '11.2.x',
+          targetRec: s112,
+          hops: `11.2.x ➔ ${s112} (1 Hop ภายใน Branch เดิม)`,
+          baseImgs: 'ตรวจสอบ 11.2.0 ในเครื่อง + Install ' + s112,
+          note: 'อัปเกรดตรงภายใน Branch 11.2 เดียวกัน'
+        },
+        {
+          from: '11.2.x',
+          toBranch: '12.1.x',
+          targetRec: s121,
+          hops: `11.2.x ➔ ${s121} (1 Hop)`,
+          baseImgs: 'Download 12.1.0 (Base) + Install ' + s121,
+          note: 'อัปเกรดสู่ PAN-OS 12.1.x'
+        },
+        {
+          from: '12.1.x',
+          toBranch: '12.2.x',
+          targetRec: s122,
+          hops: `12.1.x ➔ ${s122} (1 Hop)`,
+          baseImgs: 'Download 12.2.0 (Base) + Install ' + s122,
+          note: 'อัปเกรดสู่ PAN-OS 12.2.x'
+        }
+      ];
+
+      return `
+        <div class="upg-phase-card full-width">
+          <div class="upg-phase-header">
+            <span>📊 ตารางสรุปเส้นทาง Upgrade มาตรฐานของ Palo Alto Networks (PAN-OS &amp; Panorama Upgrade Path Matrix)</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>จาก Branch ต้นทาง</th>
+                  <th>ไปยัง Branch ปลายทาง</th>
+                  <th>เวอร์ชันปลอดภัยแนะนำ</th>
+                  <th>ลำดับเส้นทางที่ต้องผ่าน (Required Upgrade Path)</th>
+                  <th>Base Image (.0) ที่ต้อง Download</th>
+                  <th>หมายเหตุ &amp; คำแนะนำ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => {
+                  const isMatch = r.from.startsWith(sBranch) && r.toBranch.startsWith(dBranch);
+                  return `
+                    <tr class="${isMatch ? 'highlight-row' : ''}">
+                      <td style="font-family:Consolas,monospace;font-weight:800;color:#B45309;">${r.from}</td>
+                      <td style="font-family:Consolas,monospace;font-weight:800;color:#0369A1;">${r.toBranch}</td>
+                      <td style="font-family:Consolas,monospace;font-weight:800;color:#047857;">${r.targetRec}</td>
+                      <td style="font-family:Consolas,monospace;font-weight:700;color:var(--text-main);">${r.hops}</td>
+                      <td style="font-size:12.5px;color:var(--text-secondary);">${r.baseImgs}</td>
+                      <td style="font-size:12.5px;color:var(--text-muted);">${r.note}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildCLICheatSheetHtml() {
+      const cliCommands = [
+        {
+          title: '1. เช็คเวอร์ชันปัจจุบันและพื้นที่ว่าง Disk ก่อนอัปเกรด',
+          cmd: `show system info\nshow system disk-space\ndebug software disk-usage cleanup deep threshold 90`
+        },
+        {
+          title: '2. เช็คสถานะ High Availability (HA) และการซิงค์ข้อมูล',
+          cmd: `show high-availability all\nshow high-availability state\nshow high-availability state-synchronization`
+        },
+        {
+          title: '3. คำสั่งสลับ HA Failover (Suspend เครื่อง Active และสั่งกลับมา Functional)',
+          cmd: `request high-availability state suspend\nrequest high-availability state functional`
+        },
+        {
+          title: '4. คำสั่งตรวจสอบ/ดาวน์โหลด/ติดตั้ง Software ผ่าน CLI และเช็ค Job Autocommit',
+          cmd: `request system software check\nrequest system software info\nshow jobs all\nrequest restart system`
+        }
+      ];
+
+      return `
+        <div class="upg-guide-grid">
+          ${cliCommands.map(item => `
+            <div class="upg-phase-card">
+              <div class="upg-phase-header" style="justify-content:space-between;">
+                <span>${item.title}</span>
+                <button class="btn" style="background:#E0F2FE;color:#0369A1;border:1px solid #7DD3FC;padding:4px 10px;font-size:11.5px;" onclick="navigator.clipboard.writeText(${JSON.stringify(item.cmd).replace(/"/g, '&quot;')});this.textContent='✔ คัดลอกแล้ว';setTimeout(()=>this.textContent='📋 คัดลอก CLI',1500)">📋 คัดลอก CLI</button>
+              </div>
+              <pre class="modal-pre" style="margin:0;color:#0F172A;">${item.cmd}</pre>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initUpgradeApp();
+    });
+  </script>
+</body>
+</html>
